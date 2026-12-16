@@ -1,6 +1,6 @@
 # Installation
 
-Human + AI ships as one portable Agent Skill: `human-ai`.
+Human + AI ships as five Agent Skills: `human-ai` (core), `human-ai-setup`, `human-ai-build`, `human-ai-review`, and `human-ai-closeout`. The bootstrap runs `scripts/preflight.sh` first: it checks the required stack (`ael`, `gortex`, `bd`) and stops with installation commands when a required binary is missing.
 
 ## One-line bootstrap
 
@@ -32,10 +32,10 @@ Project scope:
 curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/bootstrap.sh | bash -s -- --agent codex --scope project
 ```
 
-Installed path:
+Installed paths:
 
-- user: `~/.agents/skills/human-ai/`
-- project: `.agents/skills/human-ai/`
+- user: `~/.agents/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
+- project: `.agents/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
 
 Invoke:
 
@@ -57,10 +57,10 @@ Project scope:
 curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/bootstrap.sh | bash -s -- --agent claude --scope project
 ```
 
-Installed path:
+Installed paths:
 
-- user: `~/.claude/skills/human-ai/`
-- project: `.claude/skills/human-ai/`
+- user: `~/.claude/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
+- project: `.claude/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
 
 Invoke:
 
@@ -82,12 +82,12 @@ Project-local Pi installation:
 pi install -l git:github.com/hounds-team/human-ai
 ```
 
-The cross-agent bootstrap installer is also available.
+The cross-agent bootstrap installer is also available. Direct installation uses the `pi.skills` list from `package.json`, which includes all five skills.
 
-Installed path with bootstrap:
+Installed paths with bootstrap:
 
-- user: `~/.agents/skills/human-ai/`
-- project: `.agents/skills/human-ai/`
+- user: `~/.agents/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
+- project: `.agents/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
 
 Invoke:
 
@@ -103,10 +103,10 @@ curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/b
 
 Project scope uses the same command with `--scope project`.
 
-Installed path:
+Installed paths:
 
-- user: `~/.agents/skills/human-ai/`
-- project: `.agents/skills/human-ai/`
+- user: `~/.agents/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
+- project: `.agents/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
 
 Reload/list skills in Gemini CLI after installation if needed.
 
@@ -118,10 +118,10 @@ curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/b
 
 Project scope uses the same command with `--scope project`.
 
-Installed path:
+Installed paths:
 
-- user: `~/.agents/skills/human-ai/`
-- project: `.agents/skills/human-ai/`
+- user: `~/.agents/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
+- project: `.agents/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
 
 ## All supported agents
 
@@ -129,7 +129,7 @@ Installed path:
 curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/bootstrap.sh | bash -s -- --agent all --scope user
 ```
 
-This installs a shared Agent Skill plus a Claude-compatible copy.
+This installs the five shared Agent Skills plus Claude-compatible copies.
 
 ## Manual installation
 
@@ -145,7 +145,7 @@ Use `--project-dir /path/to/repo` with project scope when the target is not the 
 
 The tool stack is canonical: AEL for architecture and contracts, Gortex for the code graph, and Beads (`bd`) for work tickets. `human-ai-setup` checks the binaries and wires them to your runtime. A runtime without a supported integration stops at setup with the list of supported runtimes.
 
-Install the tools before setup:
+The bootstrap runs `scripts/preflight.sh` and stops with these install commands if a required binary is missing. Install the tools before setup:
 
 ```bash
 curl -fsSL https://ael.sh/install.sh | sh
@@ -167,7 +167,7 @@ This creates only a minimal `.human-ai/context/INDEX.md` router and `.human-ai/r
 
 ## Update
 
-Re-run the bootstrap command. The installer replaces only the `human-ai` directory in the selected skill location.
+Re-run the bootstrap command. The installer replaces the `human-ai*` skill directories in the selected skill locations.
 
 ## Uninstall
 
@@ -177,6 +177,6 @@ From a clone:
 ./scripts/uninstall.sh --agent codex --scope user
 ```
 
-Or remove the installed `human-ai` skill directory manually.
+Or remove the installed `human-ai*` skill directories manually.
 
 Human + AI does not remove `.human-ai/` project context automatically because that directory may contain project-authored knowledge or retained run evidence.

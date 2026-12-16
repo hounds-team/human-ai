@@ -1,7 +1,7 @@
 {
   "name": "human-ai-framework",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Risk-scaled engineering framework for humans working with coding agents.",
   "keywords": [
     "pi-package",
@@ -13,7 +13,11 @@
   ],
   "pi": {
     "skills": [
-      "skills/human-ai"
+      "skills/human-ai",
+      "skills/human-ai-setup",
+      "skills/human-ai-build",
+      "skills/human-ai-review",
+      "skills/human-ai-closeout"
     ]
   }
 }

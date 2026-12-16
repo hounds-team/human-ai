@@ -19,7 +19,15 @@ Human + AI 的目标不是让代理生成更多代码，而是让它以更少的
 - 只保留未来任务仍然有价值的长期项目上下文；
 - 只有在真实失败可以被 eval 重现时，才增加新的流程规则。
 
-同一个 `human-ai` skill 可用于 Codex、Claude Code、Pi、Gemini CLI 和 OpenCode。
+框架提供五个 Agent Skills：
+
+- `human-ai` — 核心规则、风险等级、任务路由与交付准则；
+- `human-ai-setup` — 一次性仓库配置：AEL、Gortex、Beads、项目脚本与代理配置；
+- `human-ai-build` — spec 模式、Task Brief（Definition of Ready）与实现；
+- `human-ai-review` — 独立上下文审查；
+- `human-ai-closeout` — 最终关卡、证据与持久上下文。
+
+这五个 skills 可用于 Codex、Claude Code、Pi、Gemini CLI 和 OpenCode。
 
 ## 工作循环
 
@@ -70,7 +78,7 @@ tests: none | targeted | required
 -> 诊断改动区域
 ```
 
-[Gortex](https://gortex.dev/) 是推荐但非必需的 context engine。
+工具栈是标准配置，不是可选项：[AEL](https://ael.sh/) 用于架构与契约，[Gortex](https://gortex.dev/) 用于代码图，[Beads](https://github.com/gastownhall/beads)（`bd`）用于工作票据。`human-ai-setup` 会检查这些工具并配置到你的代理运行时。
 
 ## 确定性质量关卡 (Quality Gates) 与工作区隔离
 
@@ -80,6 +88,8 @@ tests: none | targeted | required
 - **CLI 优先工具链：** 借助 Unix CLI、`--help` 和标准管道与外部工具交互，避免庞大 RPC/MCP 协议带来的上下文与 Token 浪费。
 
 ## 安装
+
+安装程序会添加五个 Agent Skills：`human-ai`、`human-ai-setup`、`human-ai-build`、`human-ai-review`、`human-ai-closeout`。Bootstrap 会检查标准工具栈（`ael`、`gortex`、`bd`），缺少时给出安装命令并停止。
 
 ### Codex
 
@@ -135,4 +145,4 @@ Human + AI 会研究公开的代理工程项目，但不会把它们当作模板
 
 ## 状态
 
-**v0.6 — 早期版本，并且有意保持轻量。**
+**v0.8 — 早期版本，并且有意保持轻量。**

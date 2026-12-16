@@ -8,7 +8,15 @@
 
 Human + AI is for the point where giving an agent a task is easy, but keeping delivery fast, scoped, inspectable, and safe is not.
 
-It provides one portable operating skill for coding agents:
+It provides five portable Agent Skills for coding agents:
+
+- `human-ai` — core discipline, risk levels, task routing, and delivery rules;
+- `human-ai-setup` — one-time repository setup: AEL, Gortex, Beads, project scripts, and agent config;
+- `human-ai-build` — spec mode, Task Brief (Definition of Ready), and implementation;
+- `human-ai-review` — independent fresh-context review;
+- `human-ai-closeout` — final gates, evidence, and Durable Context.
+
+The core skill:
 
 - deliver the narrowest real user outcome;
 - scale planning and review to uncertainty and risk;
@@ -20,7 +28,7 @@ It provides one portable operating skill for coding agents:
 - retain only project context that will matter again;
 - turn repeated agent failures into evals before adding more policy.
 
-The framework is runtime-neutral. The same core skill can be installed for Codex, Claude Code, Pi, Gemini CLI, and OpenCode.
+The framework is runtime-neutral. The same five skills can be installed for Codex, Claude Code, Pi, Gemini CLI, and OpenCode.
 
 ## The operating loop
 
@@ -119,7 +127,7 @@ Run Ledger records observable events. It does **not** store private chain-of-tho
 
 ## Install
 
-The installer adds one Agent Skill: `human-ai`.
+The installer adds five Agent Skills: `human-ai`, `human-ai-setup`, `human-ai-build`, `human-ai-review`, and `human-ai-closeout`. The bootstrap checks the canonical stack (`ael`, `gortex`, `bd`) and stops with installation commands when a required binary is missing.
 
 ### Codex
 
@@ -196,8 +204,12 @@ FAQ.md                       common questions
 INSPIRATIONS.md              attribution and originality boundary
 NOTICE.md                    third-party notice
 AGENTS.md                    maintenance rules for this repository
-skills/human-ai/             portable Agent Skill
-scripts/                     installer and release checks
+skills/human-ai/             core Agent Skill: discipline, references, templates, and scripts
+skills/human-ai-setup/       one-time repository setup orchestrator
+skills/human-ai-build/       build and spec-mode orchestrator
+skills/human-ai-review/      independent review orchestrator
+skills/human-ai-closeout/    closeout orchestrator
+scripts/                     installer, preflight, and release checks
 docs/INSTALL.md              installation details
 ```
 
@@ -211,6 +223,6 @@ See [INSPIRATIONS.md](INSPIRATIONS.md) and [NOTICE.md](NOTICE.md).
 
 ## Status
 
-**v0.6 — early and intentionally lightweight.**
+**v0.8 — early and intentionally lightweight.**
 
 The framework should earn new complexity from observed failures, not from a desire to look complete.
