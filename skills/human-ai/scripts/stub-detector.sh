@@ -67,7 +67,9 @@ def read_ticket_meta():
     ticket = os.environ.get("HUMAN_AI_TICKET", "").strip()
     if not ticket:
         return {}
-    helper = os.path.join(SELF_DIR, "beads_meta.py")
+    helper = os.path.join(SELF_DIR, "beads_meta")
+    if not os.path.isfile(helper):
+        helper = os.path.join(SELF_DIR, "beads_meta.py")
     if not os.path.isfile(helper):
         return {}
     env = dict(os.environ, BD_JSON_ENVELOPE="1")

@@ -33,9 +33,11 @@ Check versions before writing anything. Minimums: `ael` 0.3.0, `gortex` 0.64.14,
 ```bash
 command -v ael gortex bd
 ael --version
-gortex --version
 bd --version
+gortex doctor --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["environment"]["cli_version"])'
 ```
+
+`gortex --version` is not supported; read `environment.cli_version` from `gortex doctor --json` (it may exit non-zero while still printing JSON). The repository `scripts/bootstrap.sh` runs the binary check through `scripts/preflight.sh`.
 
 If a binary is missing or older than the minimum, print the install commands from [docs/INSTALL.md](../../docs/INSTALL.md) and stop. Do not upgrade tools automatically.
 
@@ -75,7 +77,7 @@ project/
     verify-brief.sh          # checks the Task Brief readiness gate before work
     verify-ticket.sh         # runs the ticket's Observable commands and writes evidence
     factory.sh               # ticket state, readiness/boundary/budget/check gates, ledger events
-    beads_meta.py            # reads ticket metadata through `bd show --json`
+    beads_meta               # reads ticket metadata through `bd show --json` (extensionless for AEL)
     gate-self-test.sh        # proves the gates fire in a throwaway repository
 ```
 
@@ -112,10 +114,10 @@ Each tool owns its directory: `ael` owns `.ael/`, `bd` owns `.beads/`, Gortex ow
    cp ../human-ai/scripts/project-check.sh scripts/check.sh        # from this repository's clone
    cp ../human-ai/scripts/stub-detector.sh ../human-ai/scripts/verify-brief.sh \
       ../human-ai/scripts/verify-ticket.sh ../human-ai/scripts/factory.sh \
-      ../human-ai/scripts/beads_meta.py ../human-ai/scripts/gate-self-test.sh scripts/
+      ../human-ai/scripts/beads_meta ../human-ai/scripts/gate-self-test.sh scripts/
    cp ../human-ai/scripts/factory.yaml .human-ai/factory.yaml
    cp ../human-ai/references/task-brief-template.md .human-ai/templates/task-brief.md
-   chmod +x scripts/check.sh scripts/*.sh scripts/beads_meta.py
+   chmod +x scripts/check.sh scripts/*.sh scripts/beads_meta
    bash scripts/gate-self-test.sh
    ```
    Replace section `[3/4]` in `scripts/check.sh` with the project's real lint, typecheck, and test commands (keep `ael check --strict` and the stub detector as mandatory steps). `gate-self-test.sh` must print `gate self-test passed` before setup is complete.
@@ -148,10 +150,10 @@ Each tool owns its directory: `ael` owns `.ael/`, `bd` owns `.beads/`, Gortex ow
    cp ../human-ai/scripts/project-check.sh scripts/check.sh
    cp ../human-ai/scripts/stub-detector.sh ../human-ai/scripts/verify-brief.sh \
       ../human-ai/scripts/verify-ticket.sh ../human-ai/scripts/factory.sh \
-      ../human-ai/scripts/beads_meta.py ../human-ai/scripts/gate-self-test.sh scripts/
+      ../human-ai/scripts/beads_meta ../human-ai/scripts/gate-self-test.sh scripts/
    cp ../human-ai/scripts/factory.yaml .human-ai/factory.yaml
    cp ../human-ai/references/task-brief-template.md .human-ai/templates/task-brief.md
-   chmod +x scripts/check.sh scripts/*.sh scripts/beads_meta.py
+   chmod +x scripts/check.sh scripts/*.sh scripts/beads_meta
    bash scripts/gate-self-test.sh
    ```
    Adapt section `[3/4]` of `scripts/check.sh` to the project linters and tests, and run it. The first run of the project check script is expected to pass after `ael pin`.
@@ -165,7 +167,7 @@ Setup is complete only when every item passes or, for the brownfield approval ga
 - `bash ../human-ai/scripts/verify-agent-config.sh --runtime <adapter> --root .` exits 0 with `agent config verified: <adapter>`. For Codex, a trust blocker is reported as pending `/hooks` trust; the runtime is complete only after the user trusts the hooks or accepts advisory posture.
 - `bd setup <recipe> --check` passes (Pi: `bd onboard` snippet present in `AGENTS.md` and `bd` commands usable).
 - `scripts/check.sh` exists, is executable, contains `ael check --strict` and the stub detector, and exits 0.
-- `scripts/stub-detector.sh`, `scripts/verify-brief.sh`, `scripts/verify-ticket.sh`, `scripts/factory.sh`, `scripts/beads_meta.py`, `scripts/gate-self-test.sh` exist in the project, `.human-ai/factory.yaml` and `.human-ai/templates/task-brief.md` exist, and `bash scripts/gate-self-test.sh` prints `gate self-test passed`.
+- `scripts/stub-detector.sh`, `scripts/verify-brief.sh`, `scripts/verify-ticket.sh`, `scripts/factory.sh`, `scripts/beads_meta`, `scripts/gate-self-test.sh` exist in the project, `.human-ai/factory.yaml` and `.human-ai/templates/task-brief.md` exist, and `bash scripts/gate-self-test.sh` prints `gate self-test passed`.
 - `.human-ai/context/INDEX.md` and `.human-ai/runs/` exist.
 - `AGENTS.md` contains the Human + AI pointer, the Gortex routing block, and the Beads section without conflicts.
 - `git status` shows only the expected new files and edits; no user files were deleted or overwritten.

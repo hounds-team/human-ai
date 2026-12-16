@@ -25,15 +25,16 @@ bash scripts/verify-brief.sh --file path/to/brief.md
 
 In a product repository, the Task Brief lives in the Beads ticket (`bd create`, `bd update`):
 
-```text
-bd create "<skill>: <outcome>" --metadata level=L2 --metadata mode=mvp \
-  --metadata boundary="..." --metadata observable="..." \
-  --metadata constraints="..." --metadata open_choices=none \
-  --metadata evidence="scripts/check.sh" --metadata ael_change=none \
-  --acceptance "scripts/check.sh exits 0"
+```bash
+bd create "<skill>: <outcome>" \
+  --description "<Task Brief>" \
+  --metadata '{"human_ai":{"level":"L2","mode":"mvp","boundary":"src/, docs/","constraints":"none","observable":"bash scripts/check.sh","evidence":"scripts/check.sh","ael_change":"none","open_choices":"none"}}' \
+  --acceptance "bash scripts/check.sh exits 0"
 ```
 
 Record `level`, `mode`, `boundary`, `constraints`, `observable`, `evidence`, `ael_change`, `open_choices`, and `allowed_stubs` in `metadata.human_ai` (and `budget_exception` when scope exceeds the level budget); label the ticket `human-ai:level:L2` and `human-ai:mode:mvp`. The ticket id (for example `kusok-42`) names the run directory `.human-ai/runs/<ticket-id>/`.
+
+`bd create --metadata` and `bd update --metadata` take one JSON object. `bd update --metadata` merges top-level metadata keys but replaces the `human_ai` object, so include every Task Brief field when updating it. `--set-metadata key=value` writes a top-level metadata key, not a `human_ai` field.
 
 Before implementation starts, run the readiness gate and fix every reported problem:
 

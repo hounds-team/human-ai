@@ -38,7 +38,9 @@ from pathlib import Path
 
 ROOT = Path(os.environ["HUMAN_AI_ROOT"])
 SELF_DIR = Path(os.environ["HUMAN_AI_SELF_DIR"])
-BEADS_META = SELF_DIR / "beads_meta.py"
+BEADS_META = SELF_DIR / "beads_meta"
+if not BEADS_META.is_file():
+    BEADS_META = SELF_DIR / "beads_meta.py"
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 LEVELS_DEFAULT = {
     "L0": {"max_files": 1, "max_lines": 50, "max_new_files": 1, "max_new_deps": 0},

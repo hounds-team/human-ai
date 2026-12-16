@@ -14,10 +14,18 @@ mkdir -p "$REPO/scripts" "$REPO/src" "$REPO/bin"
 cp "$SELF_DIR/stub-detector.sh" "$REPO/scripts/"
 cp "$SELF_DIR/verify-ticket.sh" "$REPO/scripts/"
 cp "$SELF_DIR/factory.sh" "$REPO/scripts/"
-cp "$SELF_DIR/beads_meta.py" "$REPO/scripts/"
-cp "$SELF_DIR/factory.yaml" "$REPO/scripts/"
+cp "$SELF_DIR/beads_meta" "$REPO/scripts/"
+FACTORY_YAML="$SELF_DIR/factory.yaml"
+if [ ! -f "$FACTORY_YAML" ]; then
+  FACTORY_YAML="$SELF_DIR/../.human-ai/factory.yaml"
+fi
+if [ ! -f "$FACTORY_YAML" ]; then
+  echo "gate-self-test: factory.yaml not found next to the scripts or in .human-ai/" >&2
+  exit 1
+fi
+cp "$FACTORY_YAML" "$REPO/scripts/factory.yaml"
 cp "$SELF_DIR/verify-brief.sh" "$REPO/scripts/"
-chmod +x "$REPO/scripts/stub-detector.sh" "$REPO/scripts/verify-ticket.sh" "$REPO/scripts/factory.sh" "$REPO/scripts/beads_meta.py" "$REPO/scripts/verify-brief.sh"
+chmod +x "$REPO/scripts/stub-detector.sh" "$REPO/scripts/verify-ticket.sh" "$REPO/scripts/factory.sh" "$REPO/scripts/beads_meta" "$REPO/scripts/verify-brief.sh"
 
 cat > "$REPO/bin/bd" <<'SH'
 #!/usr/bin/env bash
@@ -226,6 +234,29 @@ run_gate_ready "$TMP/tickets/ready-ok.json"
 expect_rc 0 "complete ticket passes ready gate"
 test -f "$REPO/.human-ai/runs/t-4/evidence/ready.json" || fail "ready gate evidence was not written"
 pass "ready gate evidence written"
+
+echo "gate-self-test: setup preflight (Eval A)"
+PREFLIGHT="$SELF_DIR/preflight.sh"
+if [ ! -f "$PREFLIGHT" ]; then
+  PREFLIGHT="$SELF_DIR/../../../scripts/preflight.sh"
+fi
+if [ -f "$PREFLIGHT" ]; then
+  mkdir -p "$TMP/emptybin"
+  set +e
+  OUT="$(PATH="$TMP/emptybin" /bin/bash "$PREFLIGHT" 2>&1)"
+  RC=$?
+  set -e
+  expect_rc 1 "missing ael/gortex/bd stops setup preflight"
+  for tool in ael gortex bd; do
+    case "$OUT" in
+      *"Missing required tool '$tool'"*) ;;
+      *) fail "preflight output does not name missing $tool";;
+    esac
+  done
+  pass "preflight prints the install hint for each missing tool"
+else
+  echo "  skip: preflight.sh not bundled in this project"
+fi
 
 if [ -f "$SELF_DIR/project-check.sh" ]; then
   grep -q "stub-detector" "$SELF_DIR/project-check.sh" || fail "project-check.sh does not call stub-detector"

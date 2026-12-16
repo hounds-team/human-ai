@@ -25,7 +25,9 @@ from pathlib import Path
 
 ROOT = Path(os.environ["HUMAN_AI_ROOT"])
 SELF_DIR = Path(os.environ["HUMAN_AI_SELF_DIR"])
-BEADS_META = SELF_DIR / "beads_meta.py"
+BEADS_META = SELF_DIR / "beads_meta"
+if not BEADS_META.is_file():
+    BEADS_META = SELF_DIR / "beads_meta.py"
 RUNS_DIR = ROOT / ".human-ai" / "runs"
 
 
@@ -60,7 +62,7 @@ def current_stamp():
 
 def ticket_meta(ticket_id):
     if not BEADS_META.is_file():
-        raise RuntimeError(f"beads_meta.py not found at {BEADS_META}")
+        raise RuntimeError(f"beads_meta not found at {BEADS_META}")
     proc = subprocess.run(
         [sys.executable, str(BEADS_META), ticket_id],
         capture_output=True, text=True, cwd=ROOT, env=dict(os.environ, BD_JSON_ENVELOPE="1"),

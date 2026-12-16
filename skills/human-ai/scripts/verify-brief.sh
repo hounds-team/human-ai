@@ -25,7 +25,9 @@ from pathlib import Path
 
 ROOT = Path(os.environ["HUMAN_AI_ROOT"])
 SELF_DIR = Path(os.environ["HUMAN_AI_SELF_DIR"])
-BEADS_META = SELF_DIR / "beads_meta.py"
+BEADS_META = SELF_DIR / "beads_meta"
+if not BEADS_META.is_file():
+    BEADS_META = SELF_DIR / "beads_meta.py"
 TEMPLATE = "skills/human-ai/references/task-brief-template.md"
 
 FIELD_KEYS = {
@@ -337,7 +339,13 @@ def ticket_parse_list(value):
 def validate_ticket(data, ticket_id):
     problems = []
     ha = data.get("human_ai") or {}
-    fix = f"bd update {ticket_id} --set-metadata"
+
+    def fix_field(hint):
+        return (
+            f"bd update {ticket_id} --metadata "
+            + "'{\"human_ai\":{...all Task Brief fields...}}' "
+            + f"({hint}; bd replaces the human_ai object)"
+        )
 
     title = raw_text(data.get("title"))
     if is_placeholder(title):
@@ -354,7 +362,7 @@ def validate_ticket(data, ticket_id):
         problems.append(
             (
                 "Level: missing",
-                f"{fix} level=L2",
+                fix_field("set level to L2 (L0-L3)"),
             )
         )
     elif level_raw.upper() in LEVELS:
@@ -363,7 +371,7 @@ def validate_ticket(data, ticket_id):
         problems.append(
             (
                 f"Level: invalid value {level_raw!r}",
-                f"{fix} level=L2 (one of L0, L1, L2, L3)",
+                fix_field("set level to L2 (one of L0, L1, L2, L3)"),
             )
         )
 
@@ -372,14 +380,14 @@ def validate_ticket(data, ticket_id):
         problems.append(
             (
                 "Mode: missing",
-                f"{fix} mode=mvp",
+                fix_field("set mode to mvp (demo, mvp, or patch)"),
             )
         )
     elif mode_raw.lower() not in MODES:
         problems.append(
             (
                 f"Mode: invalid value {mode_raw!r}",
-                f"{fix} mode=mvp (demo, mvp, or patch)",
+                fix_field("set mode to mvp (demo, mvp, or patch)"),
             )
         )
 
@@ -388,7 +396,7 @@ def validate_ticket(data, ticket_id):
         problems.append(
             (
                 "Observable: missing in metadata.human_ai",
-                f"{fix} observable=\"bash scripts/check.sh\"",
+                fix_field("set observable to \"bash scripts/check.sh\""),
             )
         )
     else:
@@ -397,7 +405,7 @@ def validate_ticket(data, ticket_id):
                 problems.append(
                     (
                         f"Observable: not an executable command: {entry!r}",
-                        f"{fix} observable=\"bash scripts/check.sh\"",
+                        fix_field("set observable to an executable command, e.g. \"bash scripts/check.sh\""),
                     )
                 )
 
@@ -407,7 +415,7 @@ def validate_ticket(data, ticket_id):
             problems.append(
                 (
                     "Boundary: empty or still a placeholder",
-                    f"{fix} boundary=\"src/\" (or none with a reason for L0)",
+                    fix_field("set boundary to \"src/\" or none with a reason for L0"),
                 )
             )
     else:
@@ -417,7 +425,7 @@ def validate_ticket(data, ticket_id):
             problems.append(
                 (
                     "Boundary: missing or none in metadata.human_ai",
-                    f"{fix} boundary=\"src/, docs/\"",
+                    fix_field("set boundary to \"src/, docs/\""),
                 )
             )
 
@@ -427,7 +435,7 @@ def validate_ticket(data, ticket_id):
             problems.append(
                 (
                     "Constraints: missing in metadata.human_ai",
-                    f"{fix} constraints=\"<rules that matter, or none>\"",
+                    fix_field("set constraints to the rules that matter, or none"),
                 )
             )
 
@@ -436,7 +444,7 @@ def validate_ticket(data, ticket_id):
         problems.append(
             (
                 "Evidence: missing in metadata.human_ai",
-                f"{fix} evidence=\"scripts/check.sh\"",
+                fix_field("set evidence to \"scripts/check.sh\""),
             )
         )
 
@@ -445,7 +453,7 @@ def validate_ticket(data, ticket_id):
         problems.append(
             (
                 "AEL change: missing in metadata.human_ai",
-                f"{fix} ael_change=none",
+                fix_field("set ael_change to none or the affected contract"),
             )
         )
 
@@ -453,14 +461,14 @@ def validate_ticket(data, ticket_id):
         problems.append(
             (
                 "Open choices: missing in metadata.human_ai",
-                f"{fix} open_choices=none (after resolving decisions with the human)",
+                fix_field("resolve decisions with the human first, then set open_choices to none"),
             )
         )
     elif not open_choices_resolved(ha.get("open_choices")):
         problems.append(
             (
                 f"Open choices: unresolved decisions: {raw_text(ha.get('open_choices'))!r}",
-                f"{fix} open_choices=none (after resolving decisions with the human)",
+                fix_field("resolve decisions with the human first, then set open_choices to none"),
             )
         )
 
@@ -496,7 +504,7 @@ def main(argv):
         label = str(path)
     else:
         if not BEADS_META.is_file():
-            print(f"verify-brief: beads_meta.py not found at {BEADS_META}", file=sys.stderr)
+            print(f"verify-brief: beads_meta not found at {BEADS_META}", file=sys.stderr)
             return 2
         proc = subprocess.run(
             [sys.executable, str(BEADS_META), target],

@@ -115,6 +115,7 @@ for script in project-check.sh stub-detector.sh factory.sh verify-ticket.sh veri
   test -x "$ROOT/skills/human-ai/scripts/$script"
 done
 test -f "$ROOT/skills/human-ai/references/task-brief-template.md"
+test -x "$ROOT/scripts/preflight.sh"
 if bash "$ROOT/skills/human-ai/scripts/verify-agent-config.sh" --runtime cursor --root "$TMP/project" >/dev/null 2>&1; then
   echo "verify-agent-config.sh accepted an unsupported runtime" >&2
   exit 1
@@ -123,7 +124,7 @@ rc=0
 bash "$ROOT/skills/human-ai/scripts/verify-agent-config.sh" --runtime cursor --root "$TMP/project" >/dev/null 2>&1 || rc=$?
 test "$rc" -eq 2
 test -f "$ROOT/skills/human-ai/scripts/factory.yaml"
-python3 -c 'import ast, pathlib; ast.parse(pathlib.Path("skills/human-ai/scripts/beads_meta.py").read_text())'
+python3 -c 'import ast, pathlib; ast.parse(pathlib.Path("skills/human-ai/scripts/beads_meta").read_text())'
 grep -q "stub-detector" "$ROOT/skills/human-ai/scripts/project-check.sh"
 bash "$ROOT/skills/human-ai/scripts/gate-self-test.sh" >/dev/null
 test -f "$ROOT/skills/human-ai-setup/SKILL.md"

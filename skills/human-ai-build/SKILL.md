@@ -28,9 +28,11 @@ This skill is the entry point for slice work and for spec mode. It applies the c
 
 1. **Load or create the ticket.** If the user names a Beads ticket, read it with `bd show <id> --json`. Otherwise create one:
    ```bash
-   bd create --title "<title>" --description "<Task Brief>" --json
+   bd create --title "<title>" --description "<Task Brief>" \
+     --metadata '{"human_ai":{"level":"L2","mode":"mvp","boundary":"src/","constraints":"none","observable":"bash scripts/check.sh","evidence":"scripts/check.sh","ael_change":"none","open_choices":"none"}}' \
+     --acceptance "bash scripts/check.sh exits 0" --json
    ```
-   Store the Task Brief fields in ticket metadata under `human_ai` (`level`, `mode`, `boundary`, `constraints`, `observable`, `evidence`, `ael_change`, `open_choices`, `allowed_stubs`, `budget_exception`) and the acceptance criteria with `--acceptance`. Set labels such as `human-ai:level:L2` and `human-ai:mode:mvp`. Claim the ticket with `bd update <id> --claim` before editing.
+   Store the Task Brief fields in ticket metadata under `human_ai` (`level`, `mode`, `boundary`, `constraints`, `observable`, `evidence`, `ael_change`, `open_choices`, `allowed_stubs`, `budget_exception`) and the acceptance criteria with `--acceptance`. `bd update --metadata` replaces the `human_ai` object, so include every field; `--set-metadata key=value` writes a top-level metadata key. Set labels such as `human-ai:level:L2` and `human-ai:mode:mvp`. Claim the ticket with `bd update <id> --claim` before editing.
 2. **Classify the risk (L0–L3).** Use [Triage the task](../../skills/human-ai/SKILL.md) from the core skill. L0 and L1 use the compact fields of [task-brief-template.md](../../skills/human-ai/references/task-brief-template.md) and go to step 5 after the readiness gate; L2 and L3 run steps 3–4 first.
 3. **Spec mode (L2/L3) and readiness gate.** Fill the [task-brief-template.md](../../skills/human-ai/references/task-brief-template.md) while discussing the feature: Outcome, Observable, Boundary, Constraints, Open choices, Acceptance, Evidence, AEL change (R0–R4), Level, and Mode. The `Observable` must be executable or checkable, not a sentence. Close the Readiness checklist (Definition of Ready) and pass the gate before any code:
    ```bash
