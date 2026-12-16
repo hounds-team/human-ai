@@ -8,7 +8,7 @@ PROJECT_DIR="${PWD}"
 usage() {
   cat <<'EOF'
 Usage:
-  ./scripts/install.sh --agent codex|claude|pi|gemini|opencode|all [--scope user|project] [--project-dir PATH]
+  ./scripts/install.sh --agent codex|claude|pi|gemini|opencode|multitool|all [--scope user|project] [--project-dir PATH]
 
 Examples:
   ./scripts/install.sh --agent codex --scope user
@@ -33,7 +33,7 @@ if [[ -z "$AGENT" ]]; then
   exit 2
 fi
 
-case "$AGENT" in codex|claude|pi|gemini|opencode|all) ;; *) echo "Unsupported agent: $AGENT" >&2; exit 2 ;; esac
+case "$AGENT" in codex|claude|pi|gemini|opencode|multitool|all) ;; *) echo "Unsupported agent: $AGENT" >&2; exit 2 ;; esac
 case "$SCOPE" in user|project) ;; *) echo "Unsupported scope: $SCOPE" >&2; exit 2 ;; esac
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -71,6 +71,11 @@ case "$AGENT" in
   pi) install_skill "$(common_dest)"; echo "Invoke in Pi: /skill:human-ai" ;;
   gemini) install_skill "$(common_dest)"; echo "Gemini CLI: run /skills reload, then /skills list" ;;
   opencode) install_skill "$(common_dest)"; echo "OpenCode will discover Human + AI from .agents/skills" ;;
+  multitool)
+    install_skill "$(common_dest)"
+    install_skill "$(claude_dest)"
+    echo "Installed Human + AI skills for MultiTool (OpenCode-compatible config)."
+    ;;
   all)
     install_skill "$(common_dest)"
     install_skill "$(claude_dest)"

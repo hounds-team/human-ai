@@ -1,10 +1,10 @@
 # Gortex agent setup matrix
 
-Official runtime matrix for `human-ai-setup`. Five runtimes are supported: Claude Code, Codex CLI, OpenCode, Gemini CLI, and Pi. Any other runtime stops setup with this list.
+Official runtime matrix for `human-ai-setup`. Six runtimes are supported: Claude Code, Codex CLI, OpenCode, Gemini CLI, Pi, and MultiTool. Any other runtime stops setup with this list.
 
 `gortex install --hook-mode deny` runs once per machine and writes user-level MCP wiring, skills, commands, and hooks. `gortex init --analyze --hook-mode deny --agents=<adapter> --yes` runs per repository and writes project-level config: `.gortex.yaml`, the runtime MCP entry, and the hooks or rules supported by the adapter.
 
-Gortex does not create a routing rule for every adapter: for OpenCode, Gemini CLI, and Pi the observed init writes only the runtime config file (`.gitignore`-level settings), with no `AGENTS.md`/`GEMINI.md` routing block. Setup must add the routing block itself, and `verify-agent-config.sh` fails with the exact patch when the block is missing.
+Gortex does not create a routing rule for every adapter: for OpenCode (also used for MultiTool), Gemini CLI, and Pi the observed init writes only the runtime config file (`.gitignore`-level settings), with no `AGENTS.md`/`GEMINI.md` routing block. Setup must add the routing block itself, and `verify-agent-config.sh` fails with the exact patch when the block is missing.
 
 Routing block (use it verbatim or keep every marker word):
 
@@ -50,15 +50,24 @@ Use Gortex graph tools before reading files: start with `gortex explore`, `gorte
 - Enforcement: package level; rules-only is acceptable only with the package installed and the routing block present.
 - Verification: `gortex doctor --json` reports the runtime configured; `.pi/settings.json` contains `pi-gortex`; `AGENTS.md` contains the routing rule.
 
+## MultiTool (`multitool`)
+
+- Adapter: `opencode`; runtime id: `multitool`; routing file: `AGENTS.md`. MultiTool is an OpenCode-compatible desktop runtime; Gortex has no separate MultiTool adapter.
+- Config: MultiTool reads the OpenCode-format user config `~/.config/gigatool/opencode.json` (JSON or JSONC) and plugins from `~/.config/gigatool/plugin/`. Skills resolve from `~/.agents/skills` and `~/.claude/skills`.
+- Required wiring: `mcp.gortex` in `~/.config/gigatool/opencode.json` (or in a project `opencode.json` if the build loads project config) and a Gortex plugin registered in the config's `plugin` list or present in `~/.config/gigatool/plugin/` (for example `gortex-redirect.js`). `gortex init --analyze --hook-mode deny --agents=opencode --yes` and `bd setup opencode` cover project-level wiring; keep the user-level MultiTool config pointing at Gortex MCP and the plugin.
+- Enforcement: MCP plus JS plugin bridge; fail-open, no native hooks.
+- Verification: `bash scripts/verify-agent-config.sh --runtime multitool --root .`; when no runtime is passed, the script detects MultiTool from `GIGATOOL_*`/`MULTITOOL_*` environment variables before project markers. It checks `mcp.gortex`, the plugin, and the routing rule. A missing plugin is a warning (fail-open); a missing MCP entry or routing block is a problem.
+- Fix: add `mcp.gortex` to `~/.config/gigatool/opencode.json` (OpenCode format: `"mcp": {"gortex": {"type": "local", "command": ["gortex", "mcp"], "enabled": true}}`), register a Gortex plugin in `plugin`, and add the routing block to `AGENTS.md`.
+
 ## Verification script
 
-`skills/human-ai/scripts/verify-agent-config.sh` is the single check for all five runtimes:
+`skills/human-ai/scripts/verify-agent-config.sh` is the single check for all six runtimes:
 
 ```bash
-bash scripts/verify-agent-config.sh --runtime <claude-code|codex|opencode|gemini|pi> --root <project>
+bash scripts/verify-agent-config.sh --runtime <claude-code|codex|opencode|gemini|pi|multitool> --root <project>
 ```
 
-- `--runtime` defaults to `HUMAN_AI_RUNTIME`. When both are empty, the script auto-detects from project markers (`.claude/` or `CLAUDE.md`; `.codex/`; `opencode.json` or `.opencode/`; `.gemini/` or `GEMINI.md`; `.pi/`) and falls back to `gortex doctor --json` `configured` agents.
+- `--runtime` defaults to `HUMAN_AI_RUNTIME`. When both are empty, the script auto-detects MultiTool from `GIGATOOL_*`/`MULTITOOL_*` environment variables, then from project markers (`.claude/` or `CLAUDE.md`; `.codex/`; `opencode.json` or `.opencode/`; `.gemini/` or `GEMINI.md`; `.pi/`), and falls back to `gortex doctor --json` `configured` agents.
 - It reads the `gortex` binary version from `gortex doctor --json` (`environment.cli_version` or `daemon_version`): `gortex --version` is not supported by Gortex 0.64.14. A version older than `0.64.14` is an error, as is a missing binary.
 - Per runtime it checks the MCP/package entry, the enforcement hooks or plugin, and the routing rule in the runtime instruction file (including the user-level instruction file when present).
 - Exit codes: `0` verified; `1` config incomplete (problems listed with `fix:` commands and the routing patch); `2` usage error, unsupported runtime, unknown or non-existent root; `3` `gortex` missing, too old, or version unreadable.
@@ -67,5 +76,5 @@ bash scripts/verify-agent-config.sh --runtime <claude-code|codex|opencode|gemini
 ## Policy
 
 - Claude Code and Codex CLI must reach hook-level enforcement (Codex after `/hooks` trust).
-- Gemini, OpenCode, and Pi may use rules-only or plugin-level enforcement only when verification confirms MCP/plugin/rules/skills were actually written.
+- Gemini, OpenCode, Pi, and MultiTool may use rules-only or plugin-level enforcement only when verification confirms MCP/plugin/rules/skills were actually written.
 - If nothing was written, setup blocks and prints the exact fix command. There is no silent fallback to grep.

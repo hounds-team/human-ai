@@ -8,7 +8,7 @@ PROJECT_DIR="${PWD}"
 usage() {
   cat <<'EOF'
 Usage:
-  ./scripts/uninstall.sh --agent codex|claude|pi|gemini|opencode|all [--scope user|project] [--project-dir PATH]
+  ./scripts/uninstall.sh --agent codex|claude|pi|gemini|opencode|multitool|all [--scope user|project] [--project-dir PATH]
 EOF
 }
 
@@ -23,7 +23,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$AGENT" ]]; then echo "--agent is required" >&2; exit 2; fi
-case "$AGENT" in codex|claude|pi|gemini|opencode|all) ;; *) echo "Unsupported agent: $AGENT" >&2; exit 2 ;; esac
+case "$AGENT" in codex|claude|pi|gemini|opencode|multitool|all) ;; *) echo "Unsupported agent: $AGENT" >&2; exit 2 ;; esac
 case "$SCOPE" in user|project) ;; *) echo "Unsupported scope: $SCOPE" >&2; exit 2 ;; esac
 
 common_dest() {
@@ -45,5 +45,5 @@ remove_skill() {
 case "$AGENT" in
   claude) remove_skill "$(claude_dest)" ;;
   codex|pi|gemini|opencode) remove_skill "$(common_dest)" ;;
-  all) remove_skill "$(common_dest)"; remove_skill "$(claude_dest)" ;;
+  multitool|all) remove_skill "$(common_dest)"; remove_skill "$(claude_dest)" ;;
 esac

@@ -4,7 +4,7 @@ Human + AI ships as five Agent Skills: `human-ai` (core), `human-ai-setup`, `hum
 
 ## One-line bootstrap
 
-Replace `<agent>` with `codex`, `claude`, `pi`, `gemini`, `opencode`, or `all`.
+Replace `<agent>` with `codex`, `claude`, `pi`, `gemini`, `opencode`, `multitool`, or `all`.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/bootstrap.sh | bash -s -- --agent <agent> --scope user
@@ -122,6 +122,27 @@ Installed paths:
 
 - user: `~/.agents/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
 - project: `.agents/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
+
+## MultiTool
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/bootstrap.sh | bash -s -- --agent multitool --scope user
+```
+
+Project scope uses the same command with `--scope project`.
+
+MultiTool reads the OpenCode-format user config at `~/.config/gigatool/opencode.json` (plugins live in `~/.config/gigatool/plugin/`). The installer writes the five skills to both `~/.agents/skills` and `~/.claude/skills` (or the project equivalents) so the app discovers them. Use the `opencode` Gortex adapter; `verify-agent-config.sh --runtime multitool` checks `mcp.gortex`, a Gortex plugin, and the routing rule.
+
+Installed paths:
+
+- user: `~/.agents/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/` and `~/.claude/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
+- project: `.agents/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/` and `.claude/skills/{human-ai,human-ai-setup,human-ai-build,human-ai-review,human-ai-closeout}/`
+
+Invoke:
+
+```text
+/human-ai
+```
 
 ## All supported agents
 

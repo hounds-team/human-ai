@@ -28,7 +28,7 @@ The core skill:
 - retain only project context that will matter again;
 - turn repeated agent failures into evals before adding more policy.
 
-The framework is runtime-neutral. The same five skills can be installed for Codex, Claude Code, Pi, Gemini CLI, and OpenCode.
+The framework is runtime-neutral. The same five skills can be installed for Codex, Claude Code, Pi, Gemini CLI, OpenCode, and MultiTool.
 
 ## The operating loop
 
@@ -184,6 +184,14 @@ Then reload/list skills in Gemini CLI.
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/bootstrap.sh | bash -s -- --agent opencode --scope user
 ```
+
+### MultiTool
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/bootstrap.sh | bash -s -- --agent multitool --scope user
+```
+
+MultiTool uses the OpenCode-format config at `~/.config/gigatool/opencode.json`; the installer puts the five skills in `~/.agents/skills` and `~/.claude/skills` so the app discovers them. Use `/human-ai` to invoke the core skill.
 
 ### All supported agents
 

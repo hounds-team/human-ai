@@ -22,9 +22,9 @@ Run setup once per repository. Setup does not build features and does not replac
 - The tool stack is mandatory: AEL for architecture and contracts, Gortex for the code graph, Beads (`bd`) for work tickets. Do not offer an "optional" path and do not silently fall back to plain `grep`/`glob` if a tool or runtime is unsupported.
 - Do not copy AEL specification files into this framework; call the AEL CLI.
 - Do not create `.human-ai/tickets/*.md`; tickets live in Beads.
-- Ask the user once for the repository type: **greenfield** (new product) or **brownfield** (existing codebase). Ask which agent runtime is used if it cannot be determined from the repository.
+- Ask the user once for the repository type: **greenfield** (new product) or **brownfield** (existing codebase). Ask which agent runtime is used if it cannot be determined from the active environment or the repository. When running inside MultiTool (`GIGATOOL_*`/`MULTITOOL_*` environment variables or `~/.config/gigatool/opencode.json`), use the `multitool` runtime even if the repository has markers for another runtime.
 - Do not auto-accept AEL changes. `ael pin` requires explicit human approval.
-- If a required binary is missing, a runtime is outside the official five, or the agent config was not written, stop and report the exact command or blocker. Do not continue with a degraded setup.
+- If a required binary is missing, a runtime is outside the official runtime list, or the agent config was not written, stop and report the exact command or blocker. Do not continue with a degraded setup.
 
 ## Preflight: required binaries
 
@@ -43,7 +43,7 @@ If a binary is missing or older than the minimum, print the install commands fro
 
 ## Supported agent runtimes
 
-The official matrix covers exactly five runtimes. Map the detected runtime to its Gortex adapter name and Beads recipe:
+The official matrix covers exactly six runtimes. Map the detected runtime to its Gortex adapter name and Beads recipe:
 
 | Runtime | Gortex adapter (`--agents`) | Beads recipe | Notes |
 |---|---|---|---|
@@ -52,6 +52,7 @@ The official matrix covers exactly five runtimes. Map the detected runtime to it
 | OpenCode | `opencode` | `opencode` | MCP + JS plugin bridge |
 | Gemini CLI | `gemini` | `gemini` | MCP + rules/skills; no enforcement hooks |
 | Pi | `pi` | no recipe | package `pi-gortex`; Beads via `bd onboard` snippet |
+| MultiTool | `opencode` | `opencode` | OpenCode-compatible config `~/.config/gigatool/opencode.json`; plugin in `~/.config/gigatool/plugin/`; skills in `~/.agents/skills` and `~/.claude/skills` |
 
 Per-runtime config files, what gets written, and how verification checks it are in [gortex-agent-setup.md](../human-ai/references/gortex-agent-setup.md).
 
@@ -90,7 +91,7 @@ Each tool owns its directory: `ael` owns `.ael/`, `bd` owns `.beads/`, Gortex ow
    ```bash
    gortex init --analyze --hook-mode deny --agents=<adapter> --yes
    ```
-   Gortex init does not write the routing block for OpenCode, Gemini CLI, or Pi: add the `## Gortex routing` block from [gortex-agent-setup.md](../human-ai/references/gortex-agent-setup.md) to the runtime instruction file (`AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`). Verify with:
+   Gortex init does not write the routing block for OpenCode (also used for MultiTool), Gemini CLI, or Pi: add the `## Gortex routing` block from [gortex-agent-setup.md](../human-ai/references/gortex-agent-setup.md) to the runtime instruction file (`AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`). For MultiTool, use `--agents=opencode` and ensure `~/.config/gigatool/opencode.json` contains `mcp.gortex` and a registered Gortex plugin; verify with `--runtime multitool`. Verify with:
    ```bash
    bash ../human-ai/scripts/verify-agent-config.sh --runtime <adapter> --root .
    ```
@@ -142,7 +143,7 @@ Each tool owns its directory: `ael` owns `.ael/`, `bd` owns `.beads/`, Gortex ow
    ael check --strict
    ```
    A zero exit confirms the accepted specification.
-4. Configure the agent runtime with Gortex: `gortex install --hook-mode deny` if needed, then `gortex init --analyze --hook-mode deny --agents=<adapter> --yes`. For OpenCode, Gemini CLI, and Pi add the `## Gortex routing` block from [gortex-agent-setup.md](../human-ai/references/gortex-agent-setup.md) to the runtime instruction file. Verify with `bash ../human-ai/scripts/verify-agent-config.sh --runtime <adapter> --root .` and the runtime-specific checks in [gortex-agent-setup.md](../human-ai/references/gortex-agent-setup.md); resolve every reported problem before continuing.
+4. Configure the agent runtime with Gortex: `gortex install --hook-mode deny` if needed, then `gortex init --analyze --hook-mode deny --agents=<adapter> --yes`. For OpenCode (also used for MultiTool), Gemini CLI, and Pi add the `## Gortex routing` block from [gortex-agent-setup.md](../human-ai/references/gortex-agent-setup.md) to the runtime instruction file. For MultiTool, use `--agents=opencode` and ensure `~/.config/gigatool/opencode.json` contains `mcp.gortex` and a registered Gortex plugin; verify with `--runtime multitool`. Verify with `bash ../human-ai/scripts/verify-agent-config.sh --runtime <adapter> --root .` and the runtime-specific checks in [gortex-agent-setup.md](../human-ai/references/gortex-agent-setup.md); resolve every reported problem before continuing.
 5. Initialize Beads: `bd init --skip-agents --non-interactive`, `bd setup <recipe>`, `bd setup <recipe> --check` (Pi: `bd onboard` snippet in `AGENTS.md`). Confirm the Gortex and Beads sections of `AGENTS.md` do not conflict.
 6. Create durable context with `../human-ai/scripts/init-context.sh <project>`, add [agents-pointer.md](references/agents-pointer.md) to `AGENTS.md`, and install the project check and gate scripts:
    ```bash
@@ -164,7 +165,7 @@ Setup is complete only when every item passes or, for the brownfield approval ga
 
 - `ael check --strict` exits 0. On brownfield before approval, the only acceptable state is exit 3 (`spec/readonly`) with the pending approval reported to the user.
 - `gortex doctor --json` reports the repository tracked with hooks configured/running, or the runtime's documented limitation from [gortex-agent-setup.md](../human-ai/references/gortex-agent-setup.md) is stated explicitly.
-- `bash ../human-ai/scripts/verify-agent-config.sh --runtime <adapter> --root .` exits 0 with `agent config verified: <adapter>`. For Codex, a trust blocker is reported as pending `/hooks` trust; the runtime is complete only after the user trusts the hooks or accepts advisory posture.
+- `bash ../human-ai/scripts/verify-agent-config.sh --runtime <adapter> --root .` exits 0 with `agent config verified: <adapter>`. For Codex, a trust blocker is reported as pending `/hooks` trust; the runtime is complete only after the user trusts the hooks or accepts advisory posture. For MultiTool, use `--runtime multitool`; the script auto-detects MultiTool from `GIGATOOL_*`/`MULTITOOL_*` environment variables before project markers.
 - `bd setup <recipe> --check` passes (Pi: `bd onboard` snippet present in `AGENTS.md` and `bd` commands usable).
 - `scripts/check.sh` exists, is executable, contains `ael check --strict` and the stub detector, and exits 0.
 - `scripts/stub-detector.sh`, `scripts/verify-brief.sh`, `scripts/verify-ticket.sh`, `scripts/factory.sh`, `scripts/beads_meta`, `scripts/gate-self-test.sh` exist in the project, `.human-ai/factory.yaml` and `.human-ai/templates/task-brief.md` exist, and `bash scripts/gate-self-test.sh` prints `gate self-test passed`.

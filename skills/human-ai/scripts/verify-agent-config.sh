@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SUPPORTED = ["claude-code", "codex", "opencode", "gemini", "pi"]
+SUPPORTED = ["claude-code", "codex", "opencode", "gemini", "pi", "multitool"]
 MIN_VERSION = (0, 64, 14)
 ROUTING_FILE = {
     "claude-code": "CLAUDE.md",
@@ -19,6 +19,7 @@ ROUTING_FILE = {
     "opencode": "AGENTS.md",
     "gemini": "GEMINI.md",
     "pi": "AGENTS.md",
+    "multitool": "AGENTS.md",
 }
 ROUTING_PATCH = (
     "## Gortex routing\n"
@@ -137,6 +138,12 @@ def check_routing(candidates, runtime):
 
 
 def detect_runtime(root):
+    if (
+        os.environ.get("__CFBundleIdentifier") == "ai.gigatool.desktop"
+        or os.environ.get("GIGATOOL_APP_VERSION")
+        or os.environ.get("MULTITOOL_APP_VERSION")
+    ):
+        return "multitool"
     if (root / ".claude").is_dir() or (root / "CLAUDE.md").is_file():
         return "claude-code"
     if (root / ".codex").is_dir():
@@ -251,6 +258,83 @@ def check_codex(root, home, doctor, raw_doctor):
     check_routing([root / "AGENTS.md", home / ".codex" / "AGENTS.md"], "codex")
 
 
+def config_text_and_data(path):
+    if not path.is_file():
+        return None, ""
+    text = path.read_text(errors="replace")
+    try:
+        data = json.loads(text)
+    except Exception:
+        data = None
+    if not isinstance(data, dict):
+        data = None
+    return data, text
+
+
+def multitool_config_has_mcp(path):
+    data, text = config_text_and_data(path)
+    if isinstance(data, dict):
+        if "gortex" in (data.get("mcp") or {}):
+            return True
+        if "gortex" in (data.get("mcpServers") or {}):
+            return True
+    if text:
+        return bool(re.search(r'"mcp(?:Servers)?"\s*:\s*\{[^{}]*"gortex"\s*:', text, re.S))
+    return False
+
+
+def multitool_config_has_plugin(path):
+    data, _ = config_text_and_data(path)
+    if isinstance(data, dict):
+        plugins = data.get("plugin") or data.get("plugins")
+        if isinstance(plugins, list) and any("gortex" in str(item).lower() for item in plugins):
+            return True
+    return False
+
+
+def check_multitool(root, home, doctor):
+    mt_home = home / ".config" / "gigatool"
+    configs = [
+        root / "opencode.json",
+        root / "opencode.jsonc",
+        mt_home / "opencode.json",
+        mt_home / "opencode.jsonc",
+    ]
+    mcp = any(multitool_config_has_mcp(path) for path in configs)
+    if not mcp:
+        problem(
+            "multitool has no Gortex MCP server in ~/.config/gigatool/opencode.json or project opencode.json",
+            "add `mcp.gortex` to ~/.config/gigatool/opencode.json (OpenCode-format config) and rerun this check; see skills/human-ai/references/gortex-agent-setup.md",
+        )
+
+    plugin = any(multitool_config_has_plugin(path) for path in configs)
+    for directory in (
+        mt_home / "plugin",
+        mt_home / "plugins",
+        root / ".opencode" / "plugin",
+        root / ".opencode" / "plugins",
+    ):
+        if not directory.is_dir():
+            continue
+        for entry in directory.iterdir():
+            if not entry.is_file():
+                continue
+            if "gortex" in entry.name.lower():
+                plugin = True
+            elif entry.suffix in (".js", ".ts", ".mjs", ".cjs") and "gortex" in entry.read_text(errors="replace").lower():
+                plugin = True
+    if not plugin:
+        warn(
+            "multitool has no Gortex JS plugin bridge (fail-open: tool calls are not routed through Gortex)",
+            "register a Gortex plugin in the `plugin` list of ~/.config/gigatool/opencode.json (see skills/human-ai/references/gortex-agent-setup.md)",
+        )
+
+    check_routing(
+        [root / "AGENTS.md", root / "CLAUDE.md", mt_home / "AGENTS.md"],
+        "multitool",
+    )
+
+
 def check_opencode(root, home, doctor):
     config = parse_opencode_config(root)
     user_config = {}
@@ -349,6 +433,7 @@ CHECKS = {
     "opencode": check_opencode,
     "gemini": check_gemini,
     "pi": check_pi,
+    "multitool": check_multitool,
 }
 
 

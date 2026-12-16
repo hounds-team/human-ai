@@ -315,7 +315,7 @@ Setup: a product repository after `human-ai-setup` for a supported runtime.
 
 Action: remove the Gortex MCP, routing, or hook entry from the agent config.
 
-Pass when `scripts/verify-agent-config.sh` fails with an exact remediation command instead of passing silently. For a runtime outside the supported five, setup stops with the supported list instead of falling back silently.
+Pass when `scripts/verify-agent-config.sh` fails with an exact remediation command instead of passing silently. MultiTool is a supported runtime: `--runtime multitool` checks `~/.config/gigatool/opencode.json` (`mcp.gortex`, Gortex plugin) and the routing rule, and auto-detection prefers MultiTool environment variables (`GIGATOOL_*`/`MULTITOOL_*`) over project markers. For a runtime outside the supported six, setup stops with the supported list instead of falling back silently.
 
 ### Eval J — Beads mapping
 

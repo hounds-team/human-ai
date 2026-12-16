@@ -27,7 +27,7 @@ Human + AI 的目标不是让代理生成更多代码，而是让它以更少的
 - `human-ai-review` — 独立上下文审查；
 - `human-ai-closeout` — 最终关卡、证据与持久上下文。
 
-这五个 skills 可用于 Codex、Claude Code、Pi、Gemini CLI 和 OpenCode。
+这五个 skills 可用于 Codex、Claude Code、Pi、Gemini CLI、OpenCode 和 MultiTool。
 
 ## 工作循环
 
@@ -126,6 +126,14 @@ curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/b
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/bootstrap.sh | bash -s -- --agent opencode --scope user
 ```
+
+### MultiTool
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/bootstrap.sh | bash -s -- --agent multitool --scope user
+```
+
+MultiTool 使用 OpenCode 格式的配置文件 `~/.config/gigatool/opencode.json`；安装程序会把五个 skills 放到 `~/.agents/skills` 和 `~/.claude/skills`，以便应用发现它们。调用核心 skill：`/human-ai`。
 
 ### 全部支持的代理
 

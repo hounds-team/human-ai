@@ -29,7 +29,7 @@ Human + AI нужен не для того, чтобы агент писал б�
 - `human-ai-review` — независимое ревью в свежем контексте;
 - `human-ai-closeout` — финальные гейты, evidence и долговечный контекст.
 
-Один и тот же набор скиллов можно использовать в Codex, Claude Code, Pi, Gemini CLI и OpenCode.
+Один и тот же набор скиллов можно использовать в Codex, Claude Code, Pi, Gemini CLI, OpenCode и MultiTool.
 
 ## Как устроен процесс
 
@@ -171,6 +171,14 @@ curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/b
 ```bash
 curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/bootstrap.sh | bash -s -- --agent opencode --scope user
 ```
+
+### MultiTool
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hounds-team/human-ai/main/scripts/bootstrap.sh | bash -s -- --agent multitool --scope user
+```
+
+MultiTool использует конфиг `~/.config/gigatool/opencode.json` в формате OpenCode; установщик кладёт пять скиллов в `~/.agents/skills` и `~/.claude/skills`, чтобы приложение их увидело. Запуск ядра: `/human-ai`.
 
 ### Все поддерживаемые агенты
 
