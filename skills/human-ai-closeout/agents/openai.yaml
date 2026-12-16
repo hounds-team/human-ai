@@ -1,0 +1,4 @@
+interface:
+  display_name: "Human + AI Closeout"
+  short_description: "Ticket closeout, durable context, and run evidence"
+  default_prompt: "Use $human-ai-closeout to close ticket <ticket-id>: verify the brief and gates, record deviations and ledger events, promote durable facts, and close the Beads ticket."

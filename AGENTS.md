@@ -7,6 +7,7 @@ This repository defines the Human + AI framework itself.
 - Canonical framework text, skill instructions, scripts, and technical documentation: English.
 - README translations may exist in other languages.
 - Translations must not introduce requirements that do not exist in canonical English sources.
+- Agent-facing text follows the controlled-language rules and glossary in `skills/human-ai/references/controlled-language.md`: one instruction per sentence, one term per concept, and explicit `must` vs `may` modality.
 
 ## Authority
 

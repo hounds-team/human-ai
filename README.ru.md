@@ -78,7 +78,7 @@ tests: none | targeted | required
 -> проверить затронутую область
 ```
 
-[Gortex](https://gortex.dev/) можно использовать как опциональный context engine. Без него Human + AI тоже работает.
+Стек инструментов канонический, а не опциональный: [AEL](https://ael.sh/) для архитектуры и контрактов, [Gortex](https://gortex.dev/) для графа кода и [Beads](https://github.com/gastownhall/beads) (`bd`) для рабочих тикетов. `human-ai-setup` проверяет бинарники и настраивает их под ваш рантайм.
 
 ## Детерминированные Quality Gates
 

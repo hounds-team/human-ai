@@ -18,7 +18,99 @@ What influenced us:
 - restoring compact orientation after context loss;
 - post-change structural diagnostics.
 
-Human + AI generalizes these ideas as optional **context-engine capabilities**. Gortex is a recommended implementation, not a framework dependency.
+Human + AI adopts these ideas as the canonical **context-engine capabilities**. Gortex is the framework's context engine, wired by `human-ai-setup`.
+
+## AEL (ael.sh)
+
+- https://ael.sh/
+
+What influenced us:
+
+- a machine-readable specification and contract layer (`.ael/`) before implementation;
+- deterministic contract checks (`ael check`, `ael diff`) as a build gate rather than a report;
+- typed, narrow contracts that make architectural boundaries explicit;
+- pinned specification state (`.ael/ael.pins`) so contract drift is detected mechanically.
+
+Human + AI adopts AEL as its canonical contract layer and wires it into the contract gate, review, and closeout flow.
+
+## mattpocock/skills
+
+- https://github.com/mattpocock/skills
+
+What influenced us:
+
+- splitting one monolithic skill into small, task-shaped skills with explicit routing between them;
+- setup as a one-time project initializer that writes durable project conventions instead of repeating them in every task;
+- designing skills so they work against an existing product as well as a greenfield build;
+- using project-local configuration and docs as the source of truth for skill behavior.
+
+Human + AI adopts the multi-skill flow (`human-ai-setup`, `human-ai-build`, `human-ai-review`, `human-ai-closeout`) with routing inside the core `human-ai` skill. We do not copy their skill names, prompt text, or repository layout.
+
+## OpenSpec
+
+- https://github.com/Fission-AI/OpenSpec
+
+What influenced us:
+
+- exploring the problem before proposing a change (map first, spec second);
+- a change as a durable unit of work that carries intent and contract together;
+- explicit verification of "implementation matches the spec" as a step separate from tests;
+- keeping specification artifacts lightweight and local to the repository.
+
+Human + AI adopts the change-as-unit idea through `.ael/change` and AEL's contract checks, verified in `human-ai-review` and closed in `human-ai-closeout`. We do not use their command names, file layout, or document formats.
+
+## BMad Method
+
+- https://docs.bmad-method.org/
+
+What influenced us:
+
+- routing the next step from installed state (which skills and binaries actually exist) instead of a list the agent holds in mind;
+- two delivery lanes: a small self-contained change goes straight to build, a large or ambiguous one goes through a specification phase;
+- a ticket as the carrier of the decision: it links the task brief, the contract, and the evidence rather than restating them;
+- the structure of an eval scenario: input, expected behavior, checks.
+
+Human + AI adopts the two-lane routing in the core `human-ai` skill, Beads tickets as carriers of the task brief, and the eval scenario shape in `EVALS.md`. We do not adopt their named personas, module ecosystem, or document templates.
+
+## Spec Kit
+
+- https://speckit.org/
+
+What influenced us:
+
+- a project constitution: standing principles and canonical quality commands recorded once during setup;
+- a clarify gate before the contract and plan when requirements are ambiguous;
+- an analyze step that checks consistency between specification, contract, and tasks before code;
+- tasks as an actionable, ordered list for slicing work.
+
+Human + AI adopts these as the project setup section in `AGENTS.md`, the `Open choices` field of the task brief, contract/task consistency checks, and slice-based work lists. We do not use their slash-command names or their linear pipeline without risk levels.
+
+## Ponytail
+
+- https://ponytail.dev/
+
+What influenced us:
+
+- a ladder of restraint: stop at the first rung that holds before adding code or abstractions;
+- reviews that read the affected code, not just the diff;
+- a closeout that states what was skipped, not checked, and what risk remains;
+- a ledger of deferred simplifications instead of a silent "later";
+- a fresh reviewer with no chat history, findings in the form: what it does, what breaks, how to fix, what happens if unfixed;
+- a rule must beat the baseline: a new framework rule needs evidence of benefit.
+
+Human + AI adopts the restraint ladder in the build policy, skipped/not-checked/known-risks lines in closeout, and the fresh-reviewer finding format. We do not adopt their benchmark numbers, "lazy" modes, or cost UI.
+
+## ASD-STE100 (Simplified Technical English)
+
+- https://www.asd-ste100.org/
+
+What influenced us:
+
+- controlled language for text addressed to agents: short sentences, one instruction per sentence, imperative for steps;
+- one term for one concept across skills and documents;
+- explicit modality: distinguish "must" (mandatory) from "may/optional" (allowed).
+
+Human + AI adopts a short applied rule set for agent-facing instructions and a framework glossary. We do not copy the standard's dictionary or reproduce its text.
 
 ## AI-First Development Framework by Pavel Molyanov
 

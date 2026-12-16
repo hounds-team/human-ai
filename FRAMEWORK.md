@@ -55,6 +55,8 @@ A failed tool call is normally corrected silently. If the same failure class rep
 
 Tool calls are work, not content. A progress message should report a new fact, decision, or risk—not announce the next tool call.
 
+Agent-facing text follows [Controlled language](skills/human-ai/references/controlled-language.md): one instruction per sentence, imperative steps, glossary terms, and explicit `must` vs `may` modality.
+
 ## Task levels
 
 | Level | Typical work | Brief | Verification | Independent pass | Run evidence |
@@ -124,7 +126,7 @@ Open choices  Which decisions still require a human?
 Evidence      What verification will close the task?
 ```
 
-The brief is not a product requirements document by default. It exists to remove ambiguity that would otherwise affect implementation.
+The brief is not a product requirements document by default. It exists to remove ambiguity that would otherwise affect implementation. Use the [Task Brief template](skills/human-ai/references/task-brief-template.md) while discussing a feature, and close its Readiness checklist (Definition of Ready) before handing the brief to implementation. Run `scripts/verify-brief.sh --file <path>` (or `factory.sh gate <ticket-id> ready` after the Beads ticket exists); a non-zero exit lists the missing fields or open checklist items and blocks the work.
 
 Before asking the human a repository question, try to answer it from repository evidence. Humans should spend attention on intent and trade-offs, not on facts the agent can inspect itself.
 
@@ -132,13 +134,19 @@ See [Task lifecycle](skills/human-ai/references/task-lifecycle.md).
 
 ## Contract gate
 
-For L1 Ship, L2 Planned, and L3 Guarded tasks, define the narrowest typed interface boundary *before* writing execution logic.
+AEL is the canonical contract layer of Human + AI. Read the contract before reading the body of a file.
 
-- write type declarations, interfaces, schemas, function signatures, or contract stubs (`.pyi`, `.d.ts`, Pydantic models, traits) first;
+For L1 Ship, L2 Planned, and L3 Guarded tasks, define the narrowest typed interface boundary *before* writing execution logic:
+
+- `ael contract <file>` — inspect the declared contract and ownership before opening the implementation;
+- define the narrowest typed interface boundary *before* writing execution logic: type declarations, interfaces, schemas, function signatures, or contract stubs (`.pyi`, `.d.ts`, Pydantic models, traits);
+- edit contracts and types (`.ael/` or code) before logic;
 - inspect the contract for depth: minimize surface area exposed to callers while encapsulating essential complexity inside;
-- do not begin implementation until the type and signature boundary is established.
+- after the edit, run `ael check --strict`: a non-zero exit is a blocker, not a warning.
 
-This separates system design from implementation details and prevents ad-hoc type drift and structural slop during generation. See [Code taste](skills/human-ai/references/code-taste.md).
+Projects without `.ael/` are not exempt: the `human-ai-setup` skill initializes `.ael/` for every product.
+
+This separates system design from implementation details and prevents ad-hoc type drift and structural slop during generation. See [Code taste](skills/human-ai/references/code-taste.md) and [Context engines](skills/human-ai/references/context-engines.md).
 
 ## Context acquisition
 
@@ -146,20 +154,21 @@ Use the least expensive reliable source first:
 
 1. current task and repository instructions;
 2. durable project context relevant to the task;
-3. structural code intelligence, if available;
+3. structural code intelligence through the canonical Gortex graph;
 4. exact symbols/files and their direct relationships;
 5. focused search;
 6. broad exploration only when localization failed.
 
-A context engine may expose capabilities such as:
+Gortex is the canonical context engine of Human + AI. Its commands map to the capabilities the flow relies on:
 
-- `locate` — find the code that owns a concept;
-- `relate` — show callers, callees, imports, implementations, or ownership edges;
-- `impact` — estimate the directly affected surface;
-- `orient` — restore a compact map after context compaction or handoff;
-- `diagnose` — inspect the changed surface after implementation.
+- `gortex explore` — find the code that owns a concept, flow, or change surface;
+- `gortex relations` — show callers, callees, imports, implementations, or ownership edges;
+- `gortex impact` — estimate the directly affected surface before an edit;
+- `gortex analyze` — inspect the changed surface for structural problems, missing co-changes, or broken contracts after an edit.
 
-Gortex is one optional implementation of this pattern. Human + AI does not depend on a particular engine.
+When the graph is available and fresh, one graph query replaces a batch of raw reads: up to eight raw file reads of the same surface. When a question would otherwise need more than that, query the graph first.
+
+Graph freshness rule: trust the graph when it was built from the current `HEAD` or the runtime serves it through a live overlay. If the graph may be stale, or the change sits on an L3 boundary, verify the exact implementation in source before changing it.
 
 Source code and authoritative configuration outrank indexes and summaries. If an index may be stale, verify the exact implementation before changing it.
 
@@ -409,4 +418,6 @@ Behavioral scenarios live in [`skills/human-ai/EVALS.md`](skills/human-ai/EVALS.
 
 The framework belongs to no single coding-agent runtime.
 
-Canonical behavior lives in portable Agent Skills and plain project files. Runtime-specific integration should remain thin enough to replace without changing the framework's model.
+Canonical behavior lives in portable Agent Skills and plain project files. Runtime-specific integration should remain thin enough to replace without changing the framework's model. The `human-ai-setup` skill wires the canonical tool stack to the runtime in use.
+
+Runtime neutrality concerns the coding-agent runtime, not the tool stack. The stack is fixed for the framework vendors: AEL for architecture and contracts, Gortex for the code graph, and Beads (`bd`) for work tickets. A runtime without a supported integration stops at setup with the list of supported runtimes instead of silently falling back to ad-hoc search.

@@ -26,9 +26,14 @@ Evidence     what is observed
 Contract     what agreed behavior/rule conflicts with it
 Trigger      realistic conditions that expose it
 Impact       what breaks or becomes unsafe
+Fix          the smallest change that resolves it
 ```
 
+For each concern, say what the code does -> what breaks -> how to fix -> what happens if it is not fixed.
+
 Severity should follow consequence, not how sophisticated the concern sounds.
+
+Read the affected code, not only the diff. Use the graph to find the blast radius, then inspect the changed files and their immediate dependencies; a verdict based on the diff alone misses broken callers and contract drift.
 
 ## Scope boundary
 

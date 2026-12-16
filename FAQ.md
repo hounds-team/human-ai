@@ -66,9 +66,9 @@ No. Preserve observable evidence, decisions, checks, and outcomes instead. Priva
 
 ## Does Human + AI require Gortex?
 
-No.
+Yes.
 
-Gortex is a recommended optional context engine. Human + AI can fall back to targeted source reads and normal repository search.
+Gortex is the canonical context engine of Human + AI, and the tool stack is fixed for the framework vendors: AEL for architecture and contracts, Gortex for the code graph, and Beads (`bd`) for work tickets. `human-ai-setup` checks the binaries and wires them to your runtime instead of falling back to ad-hoc search.
 
 ## Why use a context engine?
 

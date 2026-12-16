@@ -34,8 +34,12 @@ claude_dest() {
 }
 remove_skill() {
   local dest="$1"
-  rm -rf "$dest/human-ai"
-  echo "Removed Human + AI from: $dest/human-ai"
+  local skill
+  for skill in "$dest"/human-ai "$dest"/human-ai-*; do
+    [[ -e "$skill" ]] || continue
+    rm -rf "$skill"
+    echo "Removed Human + AI skill: $skill"
+  done
 }
 
 case "$AGENT" in

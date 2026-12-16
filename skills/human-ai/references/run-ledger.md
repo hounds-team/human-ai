@@ -41,9 +41,18 @@ Prefer events that explain engineering state changes:
 - edits or external actions;
 - verification and observed results;
 - independent-review concerns and disposition;
-- blockers and stop conditions.
+- blockers and stop conditions;
+- deferred shortcuts: a simplification or known debt deliberately postponed, recorded with a `deferred_shortcut` action, an `evidence_refs` pointer, and a short reason, instead of a silent "later".
 
 Do not log every file read by default unless context-efficiency evaluation needs it.
+
+Every `evidence_refs` entry must resolve to a real artifact: a command output, a file path, or another event id. Do not cite a check that did not run.
+
+Example deferred shortcut:
+
+```json
+{"run_id":"run_01","event_id":"e7","parent_event_id":"e3","time":"2026-09-15T18:52:10Z","actor":"builder","action":"deferred_shortcut","target":"src/projects/create.ts","decision":"keep inline validation for now; extract shared validator when a third caller appears","evidence_refs":["diff:src/projects/create.ts"],"status":"deferred"}
+```
 
 ## Privacy boundary
 

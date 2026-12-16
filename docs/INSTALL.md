@@ -141,7 +141,19 @@ cd human-ai
 
 Use `--project-dir /path/to/repo` with project scope when the target is not the current directory.
 
-## Optional: initialize Durable Context
+## Required tool stack
+
+The tool stack is canonical: AEL for architecture and contracts, Gortex for the code graph, and Beads (`bd`) for work tickets. `human-ai-setup` checks the binaries and wires them to your runtime. A runtime without a supported integration stops at setup with the list of supported runtimes.
+
+Install the tools before setup:
+
+```bash
+curl -fsSL https://ael.sh/install.sh | sh
+curl -fsSL https://get.gortex.dev | sh
+brew install gastownhall/beads/beads
+```
+
+## Durable Context
 
 From the repository clone:
 
@@ -152,18 +164,6 @@ From the repository clone:
 Or let an installed Human + AI skill run its bundled `scripts/init-context.sh` when recurring project work actually needs Durable Context.
 
 This creates only a minimal `.human-ai/context/INDEX.md` router and `.human-ai/runs/` directory. It does not generate a wiki or scan the project.
-
-## Optional: Gortex
-
-```bash
-curl -fsSL https://get.gortex.dev | sh
-gortex install
-
-cd /path/to/project
-gortex init
-```
-
-Gortex is optional.
 
 ## Update
 

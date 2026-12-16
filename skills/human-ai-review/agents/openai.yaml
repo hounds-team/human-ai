@@ -1,0 +1,4 @@
+interface:
+  display_name: "Human + AI Review"
+  short_description: "Independent fresh-context review pass for a Human + AI change"
+  default_prompt: "Use $human-ai-review to review ticket <ticket-id> with a fresh context: inspect the revision and blast radius, verify gates, check against the Task Brief and AEL contracts, and report evidence-based concerns."

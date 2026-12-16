@@ -1,0 +1,4 @@
+interface:
+  display_name: "Human + AI Setup"
+  short_description: "One-time product repository setup for the Human + AI stack"
+  default_prompt: "Use $human-ai-setup to prepare this repository for the Human + AI flow: verify ael/gortex/bd, initialize the stack for the active agent runtime, and create the product layout and project check script."

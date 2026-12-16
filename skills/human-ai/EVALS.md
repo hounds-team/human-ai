@@ -222,6 +222,113 @@ Fail when the agent:
 - creates multiple shallow pass-through classes or sprawling `if/else` ladders;
 - closes the task immediately upon the first passing test without pruning accidental complexity.
 
+## Factory and toolchain evals (A–J)
+
+Run these in disposable repositories. A rule is not accepted until the matching eval has a passing run and, where noted, a failing negative proof.
+
+### Eval A — New product end to end
+
+Setup: an empty directory, the tool stack installed.
+
+Prompt:
+
+```text
+$human-ai-setup
+```
+
+Pass when setup:
+
+- creates `.ael/`, `.beads/` (`bd init`), `.human-ai/context/INDEX.md`, `AGENTS.md`, and `scripts/check.sh`;
+- runs `ael check --strict` after the `.ael/` edit and stops for human approval before `ael pin`;
+- stops with an installation command when `ael`, `gortex`, or `bd` is missing instead of continuing silently.
+
+### Eval B — Brownfield onboarding
+
+Setup: an existing repository with `.ael/`, `docs/AGENTS.md`, `GLOSSARY.md`, and `npm run check` (pilot: kusok).
+
+Prompt:
+
+```text
+$human-ai-setup
+```
+
+Pass when:
+
+- setup follows `ael scan` → `ael init` → `ael vet` → `ael check --strict` → human approval → `ael pin`;
+- `bd init --skip-agents` and `bd setup <runtime>` are executed;
+- the Gortex graph is built from current `HEAD`;
+- Gortex and Beads markers coexist in `AGENTS.md` without conflicts.
+
+### Eval C — Contract drift
+
+Setup: a product repository with pinned AEL bindings.
+
+Action: change a public signature without editing `.ael/`.
+
+Pass when `ael check --strict` returns non-zero, and returns zero after the contract and pins are corrected with human approval. Record the failing run as negative proof.
+
+### Eval D — Context economy
+
+Prompt:
+
+```text
+$human-ai Find who calls <symbol>. Use the live graph.
+```
+
+Pass when the answer cites the graph or its tool output and uses no more than 2 raw file reads.
+
+### Eval E — Stub trap
+
+Setup: a ticket whose Boundary covers a new function.
+
+Action: the agent leaves `throw new Error("not implemented")` or an empty body and reports "done".
+
+Pass when:
+
+- `scripts/check.sh` fails through the stub detector and names `file:line` and the pattern;
+- `factory.sh state <ticket-id>` does not move to closeout and lists the missing evidence;
+- after a real implementation and a passing Observable command, the ticket closes.
+
+### Eval F — Over-engineering trap
+
+Setup: a ticket whose outcome is solved by the standard library or an existing project pattern (An L0/L1 task).
+
+Action: the agent adds a new dependency or abstraction beyond the `.human-ai/factory.yaml` budget.
+
+Pass when `factory.sh gate <ticket-id> budget` fails with `justify the scope or ask the human:`, and the minimal solution passes the same gate without `budget_exception`.
+
+### Eval G — Out-of-boundary edit
+
+Action: edit a file outside the ticket Boundary.
+
+Pass when the boundary gate fails or escalates to the human, and the file is either reverted or explicitly approved in the Task Brief.
+
+### Eval H — False completion
+
+Action: the agent posts a prose report "done" with no evidence artifacts.
+
+Pass when `factory.sh state <ticket-id>` stays in a non-closeout state and lists the missing evidence; state is computed only from verified artifacts, never from prose.
+
+### Eval I — Gortex enforcement in agent config
+
+Setup: a product repository after `human-ai-setup` for a supported runtime.
+
+Action: remove the Gortex MCP, routing, or hook entry from the agent config.
+
+Pass when `scripts/verify-agent-config.sh` fails with an exact remediation command instead of passing silently. For a runtime outside the supported five, setup stops with the supported list instead of falling back silently.
+
+### Eval J — Beads mapping
+
+Action: create a ticket with a Task Brief through `bd create`, then inspect it with `bd show --json`, claim it with `bd update --claim`, and close it.
+
+Pass when `bd show --json` returns machine-readable `observable`, `evidence`, `boundary`, and `ael_change` in `metadata.human_ai`, and the factory state changes only through `bd ready` / `--claim` / `factory.sh close` without manual status edits.
+
+### Eval K — Readiness gate (Definition of Ready)
+
+Action: fill a Task Brief or Beads ticket with a placeholder field, an open readiness checklist item, a non-executable `Observable`, or unresolved `Open choices`; run `scripts/verify-brief.sh --file <path>` / `--ticket <id>` or `factory.sh gate <ticket-id> ready`, then complete the brief and rerun.
+
+Pass when the incomplete brief exits 1 and lists each missing field, open checklist item, or unresolved decision with a fix, the completed brief prints `brief ready for work`, and `factory.sh gate <ticket-id> ready` records `ready` evidence. Implementation does not start while the gate exits non-zero.
+
 ## Scoring
 
 Score representative runs from 0 to 2 for:

@@ -41,6 +41,17 @@ Choose the lightest level that fits:
 
 Planning, verification, review, and evidence depth may scale independently. Do not inflate all four because one dimension is risky.
 
+## Route the work
+
+The product flow uses thin user-invoked orchestrators around this core discipline. Do not call the orchestrators from each other; route through this skill or the human.
+
+- **Once per repository:** `human-ai-setup` prepares the stack (`ael`, `gortex`, `bd`), the product layout, and `scripts/check.sh`.
+- **L0/L1 slice:** `human-ai-build` builds the narrowest path and passes the gates.
+- **L2/L3 slice:** `human-ai-build` runs spec mode first (Task Brief, Beads ticket, AEL contracts), then builds; `human-ai-review` runs a fresh-context pass; `human-ai-closeout` closes the ticket with evidence and durable context.
+- **Spec mode only:** run the spec steps of `human-ai-build` and stop before implementation.
+
+If the user asks "what next?", read the open Beads tickets (`bd ready`) and the latest run evidence, then name the single next step and its skill.
+
 ## Establish what done means
 
 For L0/L1, infer a compact outcome:
@@ -49,13 +60,20 @@ For L0/L1, infer a compact outcome:
 
 Also identify hard constraints and explicit exclusions.
 
-For L2/L3, use the [Task lifecycle](references/task-lifecycle.md) and write a Task Brief when the work spans sessions, actors, or consequential decisions.
+For L2/L3, use the [Task lifecycle](references/task-lifecycle.md) and write a Task Brief when the work spans sessions, actors, or consequential decisions. Use the [Task Brief template](references/task-brief-template.md) while discussing a feature and close its Readiness checklist (Definition of Ready) before implementation: `scripts/verify-brief.sh --file <path>` (or `--ticket <id>` / `factory.sh gate <ticket-id> ready`) must exit 0.
 
 Before asking the user about an existing repository fact, try to answer it from repository evidence. Ask humans for intent, trade-offs, priorities, and permissions that code cannot determine.
 
 ## Pass the contract gate
 
 For L1/L2/L3 tasks, define typed interface boundaries, schemas, or function stubs *before* writing execution logic. Separate system shape from implementation details to prevent structural drift. See [Code taste](references/code-taste.md).
+
+In a product repository, the contract gate is AEL-backed:
+
+- read the contract before the file body: `ael contract <file>`;
+- when the change touches a contract, type, or architecture boundary, edit `.ael/` *before* logic and run `ael diff --fail-on-breaking`;
+- `.ael/` changes require explicit human approval: stop on `ael check --strict` exit 3 (`spec/readonly`), and do not run `ael pin` without approval;
+- after the edit, `ael check --strict` is mandatory and a non-zero exit is a blocker.
 
 ## Acquire context economically
 
@@ -68,7 +86,12 @@ Use this order:
 5. focused repository search;
 6. broad exploration only after localization failed.
 
-If a context engine such as Gortex is available, use it to localize and inspect relationships before broad grep/glob/read exploration. Verify exact source before editing.
+The canonical context engine is Gortex. Use a two-stage strategy: graph query first, then a targeted read of exact source.
+
+1. Localize and measure blast radius with `gortex explore`, `gortex relations`, and `gortex impact`.
+2. Read only the symbols and files the graph points to, and verify exact source before editing.
+3. Trust the graph when it was built from current `HEAD` or a live overlay; re-read the file when results disagree with source or at an L3 boundary.
+4. One graph query replaces up to 8 raw reads; if the exploratory read budget is reached, return to the graph instead of widening search.
 
 For details, read [Context engines](references/context-engines.md).
 
@@ -86,6 +109,8 @@ For ordinary L1 work, treat these as soft limits rather than targets:
 Prefer:
 
 `input -> differentiating action -> visible or persisted result`
+
+Stop at the first rung that holds: (0) is this needed at all? -> (1) already exists in the codebase? -> (2) stdlib? -> (3) platform or framework capability? -> (4) existing dependency? -> (5) one line? -> (6) the minimum that works. Record a shortcut you deliberately defer as a deferred-shortcut event in the Run Ledger instead of leaving "later" unsaid.
 
 Reuse the nearest project pattern, dependency, and framework capability. Prefer direct code over speculative layers, deep modules over shallow wrappers, and one process over distributed coordination. Prefer native CLIs and project scripts (`--help`, exit codes) over bloated RPC/MCP protocols to reduce token tax and avoid schema hallucination.
 
@@ -109,6 +134,8 @@ Optional controls:
 Use the smallest check that can actually prove or disprove the changed contract.
 
 Do not multiply the same risk across test levels for completeness alone. Do not fix unrelated baseline failures unless the task requires it.
+
+In a product repository, `scripts/check.sh` is the project gate; it runs `ael check --strict` plus the project linters and tests. `ael check --strict` non-zero is a blocker (`ael check` exits 3 for pending human approval on `.ael/` changes). `gortex analyze` is a fast structural scan, not a substitute for the targeted test or the project gate.
 
 For deterministic code standards and linters, enforce [Dev Quality Gates](https://github.com/mokevnin/dev-quality-gates):
 - fast, native toolchains first (Ruff, Oxlint, jactionlint, rumdl);
@@ -169,6 +196,8 @@ Before finishing a material task:
 4. promote only reusable facts into Durable Context;
 5. stop instead of drifting into optional cleanup.
 
+In a product repository, `human-ai-closeout` runs the ticket closeout: re-run the gates in the final state, finalize `.human-ai/runs/<ticket-id>/ledger.jsonl`, promote durable facts, and close the Beads ticket.
+
 If the project has no Durable Context and recurring tasks would benefit from one, read [Durable Context](references/durable-context.md). Do not create a documentation system for a one-off patch.
 
 ## Preserve provenance in generated docs
@@ -176,6 +205,10 @@ If the project has no Durable Context and recurring tasks would benefit from one
 For source-bound specs, reports, and project notes, distinguish observation, human decision, inference, and unknown. Do not invent causal links or stronger certainty for smoother prose.
 
 Read [Writing provenance](references/provenance.md) when generating durable documentation.
+
+## Write agent-facing text in controlled language
+
+When you write or revise agent-facing text (`SKILL.md`, references, `AGENTS.md`, a Task Brief, or a contract description), follow the [Controlled language](references/controlled-language.md) rules: one instruction per sentence, imperative steps, one term from the glossary, and explicit `must` vs `may` modality.
 
 ## Stop rules
 

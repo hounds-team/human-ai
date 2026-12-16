@@ -77,7 +77,7 @@ locate -> inspect relationships/impact -> read exact source -> edit -> diagnose
 
 over repository-wide scanning.
 
-[Gortex](https://gortex.dev/) is a recommended optional context engine. Human + AI remains usable without it.
+The tool stack is canonical, not optional: [AEL](https://ael.sh/) for architecture and contracts, [Gortex](https://gortex.dev/) for the code graph, and [Beads](https://github.com/gastownhall/beads) (`bd`) for work tickets. `human-ai-setup` checks the binaries and wires them to your runtime.
 
 ## Dev Quality Gates
 

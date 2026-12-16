@@ -1,0 +1,24 @@
+# Human + AI factory defaults. Copy to <project>/.human-ai/factory.yaml and adjust if needed.
+# null means no numeric limit for that level.
+base: ""
+levels:
+  L0:
+    max_files: 1
+    max_lines: 50
+    max_new_files: 1
+    max_new_deps: 0
+  L1:
+    max_files: 5
+    max_lines: 300
+    max_new_files: 2
+    max_new_deps: 0
+  L2:
+    max_files: 20
+    max_lines: 1000
+    max_new_files: 10
+    max_new_deps: 1
+  L3:
+    max_files: null
+    max_lines: null
+    max_new_files: null
+    max_new_deps: null

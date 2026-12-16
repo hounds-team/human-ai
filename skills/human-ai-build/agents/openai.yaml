@@ -1,0 +1,4 @@
+interface:
+  display_name: "Human + AI Build"
+  short_description: "Spec mode and slice delivery under the Human + AI flow"
+  default_prompt: "Use $human-ai-build to build the next slice: load or create the Beads ticket, pass the contract gate, localize with Gortex, implement the narrowest path, and run scripts/check.sh."

@@ -41,10 +41,15 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 install_skill() {
   local dest="$1"
+  local skill name
   mkdir -p "$dest"
-  rm -rf "$dest/human-ai"
-  cp -R "$REPO_ROOT/skills/human-ai" "$dest/human-ai"
-  echo "Installed Human + AI into: $dest/human-ai"
+  for skill in "$REPO_ROOT"/skills/human-ai*; do
+    [[ -f "$skill/SKILL.md" ]] || continue
+    name="$(basename "$skill")"
+    rm -rf "$dest/$name"
+    cp -R "$skill" "$dest/$name"
+    echo "Installed Human + AI skill: $dest/$name"
+  done
 }
 
 common_dest() {
