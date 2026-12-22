@@ -231,6 +231,6 @@ See [INSPIRATIONS.md](INSPIRATIONS.md) and [NOTICE.md](NOTICE.md).
 
 ## Status
 
-**v0.8.1 — early and intentionally lightweight.**
+**v0.9.0 — early and intentionally lightweight.**
 
 The framework should earn new complexity from observed failures, not from a desire to look complete.
