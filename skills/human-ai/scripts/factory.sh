@@ -6,8 +6,10 @@
 #   factory.sh state <ticket-id>            print state and missing checks
 #   factory.sh ready                        list ready Beads tickets that carry human_ai metadata
 #   factory.sh claim <ticket-id>            claim the ticket in Beads
+#   factory.sh approve-ael <ticket-id>       record human approval for the current .ael diff
 #   factory.sh gate <ticket-id> <check> [-- <command...>]
 #                                           run a gate (ready|boundary|check|observable|ael|budget|review|<custom>)
+#                                           gate ael uses --allow-spec-edit only while the approved .ael diff matches
 #   factory.sh record <ticket-id> <check> pass|fail
 #                                           record an external gate verdict manually
 #   factory.sh close <ticket-id>            close the ticket when every required gate passed
@@ -220,6 +222,52 @@ def write_evidence(ticket_id, check, cmd, exit_code, output):
         "stamp": st,
     })
     return path
+
+
+# --- AEL approval ---
+
+AEL_PINS = ".ael/ael.pins"
+
+
+def ael_change_present():
+    p = git("status", "--porcelain", "--", ".ael")
+    if p.returncode != 0:
+        return False
+    for line in p.stdout.splitlines():
+        path = line[3:].strip() if len(line) > 3 else ""
+        if path and not path.startswith(".ael/.gen"):
+            return True
+    return False
+
+
+def ael_diff_digest():
+    h = hashlib.sha256()
+    diff = git("diff", "HEAD", "--binary", "--", ".ael", ":(exclude).ael/ael.pins")
+    if diff.returncode != 0:
+        diff = git("diff", "HEAD", "--binary", "--", ".ael")
+    h.update(diff.stdout.encode("utf-8", "replace"))
+    untracked = git("ls-files", "--others", "--exclude-standard", "--", ".ael")
+    for rel in sorted(untracked.stdout.splitlines()):
+        if rel == AEL_PINS or rel.startswith(".ael/.gen/"):
+            continue
+        path = ROOT / rel
+        if path.is_file():
+            h.update(rel.encode())
+            h.update(path.read_bytes())
+    return h.hexdigest()
+
+
+def ael_approval_status(ticket_id):
+    path = run_dir(ticket_id) / "ael-approval.json"
+    if not path.is_file():
+        return False, "no approved .ael diff; ask the human to run scripts/factory.sh approve-ael <ticket-id>"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False, "invalid .ael approval record"
+    if data.get("diff_sha256") != ael_diff_digest():
+        return False, ".ael changed after approval; ask the human to run scripts/factory.sh approve-ael <ticket-id> again"
+    return True, ""
 
 
 # --- state ---
@@ -458,7 +506,12 @@ def run_command_gate(ticket_id, check, cmd_args):
         if not (ROOT / "scripts" / "check.sh").is_file():
             return 2, "scripts/check.sh not found", "scripts/check.sh missing"
     elif check == "ael":
+        approved, reason = ael_approval_status(ticket_id)
         cmd = ["ael", "check", "--strict"]
+        if approved:
+            cmd.append("--allow-spec-edit")
+        elif ael_change_present():
+            print(f"factory: {reason}", file=sys.stderr)
     elif check == "observable":
         cmd = ["bash", str(SELF_DIR / "verify-ticket.sh"), ticket_id]
     elif check == "ready":
@@ -479,7 +532,7 @@ def run_command_gate(ticket_id, check, cmd_args):
 def main(argv):
     if len(argv) < 2:
         print(
-            "usage: factory.sh <state|ready|claim|gate|record|close|ledger> <ticket-id> ...",
+            "usage: factory.sh <state|ready|claim|approve-ael|gate|record|close|ledger> <ticket-id> ...",
             file=sys.stderr,
         )
         return 2
@@ -546,6 +599,33 @@ def main(argv):
             return proc.returncode
         append_ledger(ticket_id, {"ts": now_ts(), "ticket": ticket_id, "event": "claim"})
         print(f"claimed {ticket_id}")
+        return 0
+
+    if command == "approve-ael":
+        if not ael_change_present():
+            print(f"factory: no .ael changes to approve for {ticket_id}", file=sys.stderr)
+            return 1
+        digest = ael_diff_digest()
+        path = run_dir(ticket_id) / "ael-approval.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        record = {
+            "ticket": ticket_id,
+            "diff_sha256": digest,
+            "approved_at": now_ts(),
+            "head": git("rev-parse", "HEAD").stdout.strip(),
+            "worktree": str(ROOT),
+            "approved_by": os.environ.get("BEADS_ACTOR") or os.environ.get("USER") or "",
+        }
+        path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        append_ledger(ticket_id, {
+            "ts": record["approved_at"],
+            "ticket": ticket_id,
+            "event": "ael_approval",
+            "diff_sha256": digest,
+            "approval": str(path.relative_to(ROOT)),
+        })
+        print(f"approved .ael diff for {ticket_id}: {digest}")
+        print(f"next: run ael pin in this worktree, then scripts/factory.sh gate {ticket_id} ael")
         return 0
 
     if command == "gate":

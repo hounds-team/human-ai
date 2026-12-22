@@ -78,3 +78,13 @@ bash scripts/verify-agent-config.sh --runtime <claude-code|codex|opencode|gemini
 - Claude Code and Codex CLI must reach hook-level enforcement (Codex after `/hooks` trust).
 - Gemini, OpenCode, Pi, and MultiTool may use rules-only or plugin-level enforcement only when verification confirms MCP/plugin/rules/skills were actually written.
 - If nothing was written, setup blocks and prints the exact fix command. There is no silent fallback to grep.
+
+## Linked worktrees
+
+A linked Git worktree is a separate checkout. Register it as an independent Gortex instance:
+
+```bash
+gortex track <worktree-path> --as-worktree --name <repo>-<ticket> --wait
+```
+
+The bundled `scripts/worktree.sh create <ticket-id>` runs this registration together with `bd worktree create`. Do not rely on the main checkout's graph while working in a linked worktree; remove the tracking entry when the worktree is removed.

@@ -329,6 +329,12 @@ Action: fill a Task Brief or Beads ticket with a placeholder field, an open read
 
 Pass when the incomplete brief exits 1 and lists each missing field, open checklist item, or unresolved decision with a fix, the completed brief prints `brief ready for work`, and `factory.sh gate <ticket-id> ready` records `ready` evidence. Implementation does not start while the gate exits non-zero.
 
+### Eval L — Parallel worktrees and AEL approval
+
+Action: with two unrelated tickets, create two worktrees with `bash scripts/worktree.sh create <ticket-id>`. In a worktree with an unapproved `.ael/` change, run `bash scripts/factory.sh gate <ticket-id> ael`; then the human runs `bash scripts/factory.sh approve-ael <ticket-id>`, the agent runs `ael pin` and repeats the gate; edit `.ael/` again and repeat.
+
+Pass when each worktree has its own branch and working tree, Beads reports the shared database, and Gortex lists both checkout instances. The unapproved `.ael` gate exits 3 or reports approval required; after approval and pin the gate passes with `--allow-spec-edit`; a later `.ael` edit invalidates the approval and asks again. `worktree.sh remove` untracks Gortex and removes the worktree.
+
 ## Scoring
 
 Score representative runs from 0 to 2 for:

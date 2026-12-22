@@ -72,7 +72,7 @@ In a product repository, the contract gate is AEL-backed:
 
 - read the contract before the file body: `ael contract <file>`;
 - when the change touches a contract, type, or architecture boundary, edit `.ael/` *before* logic and run `ael diff --fail-on-breaking`;
-- `.ael/` changes require explicit human approval: stop on `ael check --strict` exit 3 (`spec/readonly`), and do not run `ael pin` without approval;
+- `.ael/` changes require explicit human approval: stop on `ael check --strict` exit 3 (`spec/readonly`). The human reviews the diff and runs `bash scripts/factory.sh approve-ael <ticket-id>`; after approval run `ael pin` and `bash scripts/factory.sh gate <ticket-id> ael` (it adds `--allow-spec-edit` only while the approved `.ael` diff matches). Do not run `approve-ael` or `ael pin` without approval;
 - after the edit, `ael check --strict` is mandatory and a non-zero exit is a blocker.
 
 ## Acquire context economically
@@ -172,11 +172,15 @@ Read [Independent Pass](references/independent-pass.md) when review is needed.
 
 ## Isolate concurrent agents (Worktree isolation)
 
-When multiple subagents or parallel passes execute concurrently:
+When multiple subagents, chats, or parallel passes execute concurrently:
 
-- **1 write-agent = 1 Git worktree:** Never allow multiple agents to modify the same working tree or share unstaged state.
-- **Single coordinator:** Merges into `main` are handled sequentially by one coordinator process via deterministic checks (`merge_check`, `integration_check`).
+- **1 write-agent = 1 Git worktree:** Never allow multiple agents to modify the same working tree or share unstaged state. In a product repository, create the worktree with `bash scripts/worktree.sh create <ticket-id>`; it calls `bd worktree create` (shared Beads database) and registers the worktree in Gortex with `gortex track --as-worktree`.
+- **Single coordinator:** Merges into `main` are handled sequentially by one coordinator process via deterministic checks (`merge_check`, `integration_check`) or `bd merge-slot`.
+- **Single writer for `.ael/`:** Keep contract changes in one contract worktree/ticket; approve and pin them once, merge into `main`, and rebase dependent feature worktrees. Unrelated feature worktrees leave `.ael/` untouched (`ael_change: none`).
+- **AEL approval:** a human reviews the `.ael/` diff and runs `bash scripts/factory.sh approve-ael <ticket-id>`; `ael pin` and `factory.sh gate <ticket-id> ael` then use `--allow-spec-edit` only while that diff matches the approval. Never approve `.ael/` automatically.
 - Coordinate via isolated branches and exit codes, eliminating ad-hoc conversational negotiation.
+
+See [Parallel worktrees](references/parallel-worktrees.md).
 
 ## Leave useful evidence, not hidden reasoning
 

@@ -111,10 +111,12 @@ done
 echo "[5/5] bundled context initializer and project check template"
 "$ROOT/skills/human-ai/scripts/init-context.sh" "$TMP/project" >/dev/null
 test -f "$TMP/project/.human-ai/context/INDEX.md"
-for script in project-check.sh stub-detector.sh factory.sh verify-ticket.sh verify-brief.sh gate-self-test.sh verify-agent-config.sh; do
+for script in project-check.sh stub-detector.sh factory.sh verify-ticket.sh verify-brief.sh gate-self-test.sh verify-agent-config.sh worktree.sh; do
   test -x "$ROOT/skills/human-ai/scripts/$script"
 done
+bash "$ROOT/skills/human-ai/scripts/worktree.sh" --help >/dev/null
 test -f "$ROOT/skills/human-ai/references/task-brief-template.md"
+test -f "$ROOT/skills/human-ai/references/parallel-worktrees.md"
 test -x "$ROOT/scripts/preflight.sh"
 if bash "$ROOT/skills/human-ai/scripts/verify-agent-config.sh" --runtime cursor --root "$TMP/project" >/dev/null 2>&1; then
   echo "verify-agent-config.sh accepted an unsupported runtime" >&2

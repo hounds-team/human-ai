@@ -60,7 +60,7 @@ In a product repository, the contract gate is AEL-backed:
 1. read the contract before the file body: `ael contract <file>`;
 2. measure blast radius: `gortex impact <symbol>`;
 3. when the change touches a contract, type, or architecture boundary, edit `.ael/` *before* logic and run `ael diff --fail-on-breaking`;
-4. `.ael/` changes require explicit human approval — stop on `ael check --strict` exit 3 (`spec/readonly`) and do not run `ael pin` without approval;
+4. `.ael/` changes require explicit human approval — stop on `ael check --strict` exit 3 (`spec/readonly`). The human reviews `ael diff` and runs `bash scripts/factory.sh approve-ael <ticket-id>` in that worktree; this records the approved `.ael` diff hash. After approval, run `ael pin`, then `bash scripts/factory.sh gate <ticket-id> ael` (it uses `ael check --strict --allow-spec-edit` only while the current `.ael` diff matches the approval). Do not run `approve-ael` or `ael pin` without approval; any further `.ael` edit requires a new approval;
 5. after the edit, `ael check --strict` is mandatory and a non-zero exit is a blocker.
 
 ## 4. Execute against the brief
@@ -71,7 +71,7 @@ Localize through Gortex first (`gortex explore`, `gortex relations`, `gortex imp
 
 Create the run ledger at `.human-ai/runs/<ticket-id>/ledger.jsonl` and record each material step with its evidence path under `.human-ai/runs/<ticket-id>/evidence/`. The bundled `factory.sh` template maintains the ledger: inspect the ticket with `factory.sh state <ticket-id>`, and enforce scope gates with `factory.sh gate <ticket-id> boundary`, `factory.sh gate <ticket-id> budget`, and `factory.sh gate <ticket-id> check` (`.human-ai/factory.yaml` holds the L0–L3 budgets).
 
-If execution runs concurrently across multiple subagents, assign 1 dedicated Git worktree per write-agent. Never let parallel agents share uncommitted working trees.
+If execution runs concurrently across multiple subagents or chats, assign 1 dedicated Git worktree per write-agent with `bash scripts/worktree.sh create <ticket-id>` (shared Beads database, Gortex tracked per worktree). Never let parallel agents share uncommitted working trees. Keep `.ael/` single-writer and use `scripts/factory.sh approve-ael <ticket-id>` for approved contract changes; see [Parallel worktrees](parallel-worktrees.md).
 
 If new evidence invalidates the brief, stop at the decision boundary. Local corrections that preserve the agreed behavior are allowed; new behavior is not implied by discovery.
 

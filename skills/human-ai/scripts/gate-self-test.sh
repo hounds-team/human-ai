@@ -258,6 +258,41 @@ else
   echo "  skip: preflight.sh not bundled in this project"
 fi
 
+echo "gate-self-test: AEL approval gate"
+cat > "$TMP/tickets/ael.json" <<'JSON'
+[{"id":"t-5","title":"ael approval","status":"in_progress","metadata":{"human_ai":{"level":"L1","mode":"mvp","boundary":"src/","observable":"true","evidence":"scripts/verify-ticket.sh","ael_change":"R1","open_choices":"none"}}}]
+JSON
+cat > "$REPO/bin/ael" <<'SH'
+#!/usr/bin/env bash
+if [ "${1:-}" = "check" ] && [ "${2:-}" = "--strict" ]; then
+  case " $* " in
+    *" --allow-spec-edit "*) echo "ael check accepted approved spec"; exit 0 ;;
+    *) echo "spec/readonly: .ael differs from base" >&2; exit 3 ;;
+  esac
+fi
+echo "fake ael: unsupported call" >&2
+exit 2
+SH
+chmod +x "$REPO/bin/ael"
+mkdir -p "$REPO/.ael"
+printf 'decision {\n    title = "Approval test"\n}\n' > "$REPO/.ael/approval.k"
+run_gate_ael() {
+  set +e
+  OUT="$(PATH="$REPO/bin:$PATH" FAKE_TICKET_JSON="$TMP/tickets/ael.json" HUMAN_AI_ROOT="$REPO" HUMAN_AI_SELF_DIR="$REPO/scripts" bash "$REPO/scripts/factory.sh" gate t-5 ael 2>&1)"
+  RC=$?
+  set -e
+}
+run_gate_ael
+expect_rc 3 "unapproved .ael diff fails the ael gate"
+PATH="$REPO/bin:$PATH" FAKE_TICKET_JSON="$TMP/tickets/ael.json" HUMAN_AI_ROOT="$REPO" HUMAN_AI_SELF_DIR="$REPO/scripts" bash "$REPO/scripts/factory.sh" approve-ael t-5 >/dev/null
+test -f "$REPO/.human-ai/runs/t-5/ael-approval.json" || fail "AEL approval record was not written"
+pass "human approval record written"
+run_gate_ael
+expect_rc 0 "approved .ael diff passes the ael gate"
+printf '\n// second edit\n' >> "$REPO/.ael/approval.k"
+run_gate_ael
+expect_rc 3 "changed .ael content invalidates the approval"
+
 if [ -f "$SELF_DIR/project-check.sh" ]; then
   grep -q "stub-detector" "$SELF_DIR/project-check.sh" || fail "project-check.sh does not call stub-detector"
   pass "project-check.sh wires stub-detector"

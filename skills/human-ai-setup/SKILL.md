@@ -79,10 +79,11 @@ project/
     verify-ticket.sh         # runs the ticket's Observable commands and writes evidence
     factory.sh               # ticket state, readiness/boundary/budget/check gates, ledger events
     beads_meta               # reads ticket metadata through `bd show --json` (extensionless for AEL)
+    worktree.sh              # creates isolated ticket worktrees (bd worktree + Gortex --as-worktree)
     gate-self-test.sh        # proves the gates fire in a throwaway repository
 ```
 
-Each tool owns its directory: `ael` owns `.ael/`, `bd` owns `.beads/`, Gortex owns its graph and agent config. `.human-ai/context/INDEX.md` routes residual durable facts only; it does not duplicate `.ael/` signatures or the graph.
+Each tool owns its directory: `ael` owns `.ael/`, `bd` owns `.beads/`, Gortex owns its graph and agent config. `.human-ai/context/INDEX.md` routes residual durable facts only; it does not duplicate `.ael/` signatures or the graph. For parallel feature work, keep `.ael/`, `.human-ai/`, and `scripts/` committed; `scripts/worktree.sh create <ticket-id>` creates one isolated worktree per ticket (shared Beads database, per-worktree Gortex instance). See [parallel-worktrees.md](../human-ai/references/parallel-worktrees.md).
 
 ## Branch A: new product (greenfield)
 
@@ -115,7 +116,8 @@ Each tool owns its directory: `ael` owns `.ael/`, `bd` owns `.beads/`, Gortex ow
    cp ../human-ai/scripts/project-check.sh scripts/check.sh        # from this repository's clone
    cp ../human-ai/scripts/stub-detector.sh ../human-ai/scripts/verify-brief.sh \
       ../human-ai/scripts/verify-ticket.sh ../human-ai/scripts/factory.sh \
-      ../human-ai/scripts/beads_meta ../human-ai/scripts/gate-self-test.sh scripts/
+      ../human-ai/scripts/beads_meta ../human-ai/scripts/worktree.sh \
+      ../human-ai/scripts/gate-self-test.sh scripts/
    cp ../human-ai/scripts/factory.yaml .human-ai/factory.yaml
    cp ../human-ai/references/task-brief-template.md .human-ai/templates/task-brief.md
    chmod +x scripts/check.sh scripts/*.sh scripts/beads_meta
@@ -151,7 +153,8 @@ Each tool owns its directory: `ael` owns `.ael/`, `bd` owns `.beads/`, Gortex ow
    cp ../human-ai/scripts/project-check.sh scripts/check.sh
    cp ../human-ai/scripts/stub-detector.sh ../human-ai/scripts/verify-brief.sh \
       ../human-ai/scripts/verify-ticket.sh ../human-ai/scripts/factory.sh \
-      ../human-ai/scripts/beads_meta ../human-ai/scripts/gate-self-test.sh scripts/
+      ../human-ai/scripts/beads_meta ../human-ai/scripts/worktree.sh \
+      ../human-ai/scripts/gate-self-test.sh scripts/
    cp ../human-ai/scripts/factory.yaml .human-ai/factory.yaml
    cp ../human-ai/references/task-brief-template.md .human-ai/templates/task-brief.md
    chmod +x scripts/check.sh scripts/*.sh scripts/beads_meta
@@ -168,7 +171,7 @@ Setup is complete only when every item passes or, for the brownfield approval ga
 - `bash ../human-ai/scripts/verify-agent-config.sh --runtime <adapter> --root .` exits 0 with `agent config verified: <adapter>`. For Codex, a trust blocker is reported as pending `/hooks` trust; the runtime is complete only after the user trusts the hooks or accepts advisory posture. For MultiTool, use `--runtime multitool`; the script auto-detects MultiTool from `GIGATOOL_*`/`MULTITOOL_*` environment variables before project markers.
 - `bd setup <recipe> --check` passes (Pi: `bd onboard` snippet present in `AGENTS.md` and `bd` commands usable).
 - `scripts/check.sh` exists, is executable, contains `ael check --strict` and the stub detector, and exits 0.
-- `scripts/stub-detector.sh`, `scripts/verify-brief.sh`, `scripts/verify-ticket.sh`, `scripts/factory.sh`, `scripts/beads_meta`, `scripts/gate-self-test.sh` exist in the project, `.human-ai/factory.yaml` and `.human-ai/templates/task-brief.md` exist, and `bash scripts/gate-self-test.sh` prints `gate self-test passed`.
+- `scripts/stub-detector.sh`, `scripts/verify-brief.sh`, `scripts/verify-ticket.sh`, `scripts/factory.sh`, `scripts/beads_meta`, `scripts/worktree.sh`, `scripts/gate-self-test.sh` exist in the project, `.human-ai/factory.yaml` and `.human-ai/templates/task-brief.md` exist, and `bash scripts/gate-self-test.sh` prints `gate self-test passed`.
 - `.human-ai/context/INDEX.md` and `.human-ai/runs/` exist.
 - `AGENTS.md` contains the Human + AI pointer, the Gortex routing block, and the Beads section without conflicts.
 - `git status` shows only the expected new files and edits; no user files were deleted or overwritten.

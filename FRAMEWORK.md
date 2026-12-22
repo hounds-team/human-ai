@@ -141,6 +141,7 @@ For L1 Ship, L2 Planned, and L3 Guarded tasks, define the narrowest typed interf
 - `ael contract <file>` — inspect the declared contract and ownership before opening the implementation;
 - define the narrowest typed interface boundary *before* writing execution logic: type declarations, interfaces, schemas, function signatures, or contract stubs (`.pyi`, `.d.ts`, Pydantic models, traits);
 - edit contracts and types (`.ael/` or code) before logic;
+- `.ael/` changes require explicit human approval: a human reviews the diff and runs `bash scripts/factory.sh approve-ael <ticket-id>`; then `ael pin` and `scripts/factory.sh gate <ticket-id> ael` may use `--allow-spec-edit` while the approved diff matches. `ael pin` is not a lock; it records accepted hashes;
 - inspect the contract for depth: minimize surface area exposed to callers while encapsulating essential complexity inside;
 - after the edit, run `ael check --strict`: a non-zero exit is a blocker, not a warning.
 
@@ -323,9 +324,10 @@ See [Independent Pass](skills/human-ai/references/independent-pass.md).
 
 When tasks are parallelized across multiple subagents or an independent pass modifies code concurrently:
 
-- **1 write-agent = 1 dedicated Git worktree:** Parallel coding agents must never mutate code in the same working directory or collide on shared unstaged state.
+- **1 write-agent = 1 dedicated Git worktree:** Parallel chats or agents must never mutate code in the same working directory or collide on shared unstaged state. In a product repository, create the worktree with `bash scripts/worktree.sh create <ticket-id>`: it wraps `bd worktree create` (one shared Beads database) and registers the worktree in Gortex with `gortex track --as-worktree`.
 - **Clean coordinator checkout:** The primary checkout (`main`) is reserved for the human operator or a single coordinator process.
-- **Single coordinator integration:** Subagents do not peer-negotiate merges or resolve conflicts via conversational chat. Each branch merges into `main` sequentially through deterministic checks (`merge_check`, `integration_check`).
+- **Single `.ael/` writer:** Keep contract changes in one contract worktree/ticket; approve and pin them once, merge into `main`, and rebase dependent feature worktrees. Unrelated feature worktrees set `ael_change: none` and leave `.ael/` untouched. Use `scripts/factory.sh approve-ael <ticket-id>` for the human approval; see [Parallel worktrees](skills/human-ai/references/parallel-worktrees.md).
+- **Single coordinator integration:** Subagents do not peer-negotiate merges or resolve conflicts via conversational chat. Each branch merges into `main` sequentially through deterministic checks (`merge_check`, `integration_check`) or `bd merge-slot`.
 - **Zero coordination tax:** Agents interact through isolated branches, files, and explicit exit codes, eliminating quadratic ($N(N-1)/2$) communication loops.
 
 ## Run Ledger
